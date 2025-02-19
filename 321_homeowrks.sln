@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spreadsheet_Connor_Chase", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpreadSheetTests", "SpreadSheetTests\SpreadSheetTests.csproj", "{96BFC554-51D2-4B86-A4FC-985072241AA0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpreadsheetEngine", "SpreadsheetEngine\SpreadsheetEngine.csproj", "{9A9AE59B-F635-446D-A553-059CFC996305}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{96BFC554-51D2-4B86-A4FC-985072241AA0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{96BFC554-51D2-4B86-A4FC-985072241AA0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{96BFC554-51D2-4B86-A4FC-985072241AA0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9A9AE59B-F635-446D-A553-059CFC996305}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9A9AE59B-F635-446D-A553-059CFC996305}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9A9AE59B-F635-446D-A553-059CFC996305}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9A9AE59B-F635-446D-A553-059CFC996305}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

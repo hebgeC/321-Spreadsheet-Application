@@ -42,11 +42,13 @@ namespace Spreadsheet_Connor_Chase
         /// </summary>
         private void InitializeColumns()
         {
+            string str = new string(string.Empty); // so that i am not calling c.ToString() multipte times
             for (char c = 'A'; c <= 'Z'; c++)
             {
+                str = c.ToString();
                 DataGridViewColumn newCol = new DataGridViewColumn();
-                newCol.HeaderText = c.ToString();
-                newCol.Name = c.ToString();
+                newCol.HeaderText = str;
+                newCol.Name = str;
                 newCol.CellTemplate = new DataGridViewTextBoxCell(); // this part is very important. otherwise you spend an hour wondering why you cant add rows
                 this.dataGridView1.Columns.Add(newCol);
             }
