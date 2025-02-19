@@ -31,6 +31,17 @@ namespace SpreadsheetEngine
             this.InitializeSpreadsheet(rows, columns);
         }
 
+        /// <summary>
+        /// notifies when a property of any cell changes.
+        /// </summary>
+        public event PropertyChangedEventHandler CellPropertyChanged;
+
+        /// <summary>
+        /// notifies when a property has changed.
+        /// </summary>
+        public event PropertyChangedEventHandler PropertyChanged = delegate { };  // delegate is "(sender, e) => { };" i like the word delegate more
+
+
         public Cell[,] Grid // container for cells
         {
             get
@@ -43,11 +54,6 @@ namespace SpreadsheetEngine
                 this.grid = value;
             }
         }
-
-        /// <summary>
-        /// notifies when a property has changed.
-        /// </summary>
-        public event PropertyChangedEventHandler PropertyChanged = delegate { };  // delegate is "(sender, e) => { };" i like the word delegate more
 
         /// <summary>
         /// Gives each cell its proper row and column index.
@@ -72,10 +78,7 @@ namespace SpreadsheetEngine
         /// <param name="cell">Takes any cell object.</param>
         private void AddCell(Cell cell)
         {
-            cell.PropertyChanged += (sender, e) =>
-            {
-                this.PropertyChanged?.Invoke(sender, e); // Notify subscribers when a cell changes
-            };
+            cell.PropertyChanged += this.CellPropertyChanged; // the cell event subscribes to the spreadsheet event
             this.Grid[cell.RowIndex, cell.ColumnIndex] = cell;
         }
 
