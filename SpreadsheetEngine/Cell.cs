@@ -1,36 +1,49 @@
-﻿using System.ComponentModel;
-
-namespace SpreadsheetEngine
+﻿namespace SpreadsheetEngine
 {
+    using System.ComponentModel;
+
     /// <summary>
     /// Base class of a single cell.
     /// </summary>
-    /// <remarks>
-    /// Initializes a new instance of the <see cref="Cell"/> class.
-    /// </remarks>
-    /// <param name="rowIndex">row index.</param>
-    /// <param name="columnIndex">column index.</param>
-    public abstract class Cell(int rowIndex, int columnIndex) : INotifyPropertyChanged
+
+    public abstract class Cell : INotifyPropertyChanged
     {
         /// <summary>
         /// text stored in the cell.
         /// </summary>
-        protected string? text; // NOTE assignment says to use 'protected' so i neeed to supress warning
+        protected string text; // NOTE assignment says to use 'protected' so i neeed to supress warning
 
         /// <summary>
-        /// 
+        /// evaluated value of the cell.
+        /// </summary>
+        protected string value; // should be protected
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Cell"/> class.
+        /// </summary>
+        /// <param name="rowIndex">row index.</param>
+        /// <param name="columnIndex">column index.</param>
+        public Cell(int rowIndex, int columnIndex)
+        {
+            this.RowIndex = rowIndex;
+            this.ColumnIndex = columnIndex;
+            this.text = string.Empty;
+        }
+
+        /// <summary>
+        /// notifies when a property has changed.
         /// </summary>
         public event PropertyChangedEventHandler PropertyChanged = delegate { };  // delegate is "(sender, e) => { };" i like the word delegate more
 
         /// <summary>
         /// Gets row index.
         /// </summary>
-        public int RowIndex { get; } = rowIndex;
+        public int RowIndex { get; }
 
         /// <summary>
         /// Gets column index.
         /// </summary>
-        public int ColumnIndex { get; } = columnIndex;
+        public int ColumnIndex { get; }
 
         /// <summary>
         /// Gets or Sets Text.
