@@ -5,6 +5,7 @@
 // 11796917.
 namespace SpreadSheetEngineTests
 {
+    using SpreadsheetEngine;
     public class Tests
     {
         [SetUp]
@@ -13,9 +14,12 @@ namespace SpreadSheetEngineTests
         }
 
         [Test]
-        public void Test1()
+        public void TestGetCell()
         {
-            Assert.Pass();
+            Spreadsheet spreadsheet = new Spreadsheet(4, 4); // '4, 4' is arbitrary. just has to be at least 1
+            Cell testCell = spreadsheet.GetCell(1, 1);
+            Assert.That(testCell.RowIndex, Is.EqualTo(1));
+            Assert.That(testCell.ColumnIndex, Is.EqualTo(1));
         }
     }
 }

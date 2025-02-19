@@ -18,6 +18,8 @@ namespace SpreadsheetEngine
     /// </summary>
     internal class Spreadsheet : INotifyPropertyChanged
     {
+        private Cell[,] grid;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
         /// </summary>
@@ -33,19 +35,19 @@ namespace SpreadsheetEngine
         {
             get
             {
-                return this.Grid;
+                return this.grid;
             }
 
             set
             {
-                this.Grid = value;
+                this.grid = value;
             }
         }
 
         /// <summary>
         /// notifies when a property has changed.
         /// </summary>
-        public event PropertyChangedEventHandler CellPropertyChanged = delegate { };  // delegate is "(sender, e) => { };" i like the word delegate more
+        public event PropertyChangedEventHandler PropertyChanged = delegate { };  // delegate is "(sender, e) => { };" i like the word delegate more
 
         /// <summary>
         /// Gives each cell its proper row and column index.
@@ -58,7 +60,7 @@ namespace SpreadsheetEngine
             {
                 for (int j = 0; j < columns; j++)
                 {
-                    TextCell textCell = new TextCell(i, j); // this currently forces each cell to be a TextCell, which doesn't seem like good design. i am assuming that this will be changed later 
+                    Cell textCell = new TextCell(i, j); // this currently forces each cell to be a TextCell, which doesn't seem like good design. i am assuming that this will be changed later 
                     this.AddCell(textCell);
                 }
             }
@@ -70,8 +72,16 @@ namespace SpreadsheetEngine
         /// <param name="cell">Takes any cell object.</param>
         private void AddCell(Cell cell)
         {
-            cell.PropertyChanged += this.CellPropertyChanged;
+            cell.PropertyChanged += (sender, e) =>
+            {
+                this.PropertyChanged?.Invoke(sender, e); // Notify subscribers when a cell changes
+            };
             this.Grid[cell.RowIndex, cell.ColumnIndex] = cell;
+        }
+
+        public Cell GetCell(int rowIndex, int columnIndex)
+        {
+            return this.Grid[0,0];
         }
     }
 }
