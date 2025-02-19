@@ -25,7 +25,7 @@ namespace Spreadsheet_Connor_Chase
         }
 
         private void DataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
+        { 
         }
 
         private void InitializeDataGrid()
