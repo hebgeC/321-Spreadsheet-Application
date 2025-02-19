@@ -81,7 +81,7 @@ namespace SpreadsheetEngine
 
         public Cell GetCell(int rowIndex, int columnIndex)
         {
-            return this.Grid[0,0];
+            return this.Grid[rowIndex, columnIndex];
         }
     }
 }
