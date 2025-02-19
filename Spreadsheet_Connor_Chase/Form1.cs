@@ -25,16 +25,45 @@ namespace Spreadsheet_Connor_Chase
         }
 
         private void DataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        { 
+        {
         }
 
+        /// <summary>
+        /// Initialized grid with columns A-Z and rows 1-50.
+        /// </summary>
         private void InitializeDataGrid()
+        {
+            this.InitializeColumns();
+            this.InitializeRows();
+        }
+
+        /// <summary>
+        /// Initializes columns 1-50.
+        /// </summary>
+        private void InitializeColumns()
         {
             for (char c = 'A'; c <= 'Z'; c++)
             {
                 DataGridViewColumn newCol = new DataGridViewColumn();
                 newCol.HeaderText = c.ToString();
+                newCol.Name = c.ToString();
+                newCol.CellTemplate = new DataGridViewTextBoxCell(); // this part is very important. otherwise you spend an hour wondering why you cant add rows
                 this.dataGridView1.Columns.Add(newCol);
+            }
+        }
+
+        /// <summary>
+        /// Initializes rows 1-50.
+        /// </summary>
+        private void InitializeRows()
+        {
+            for (int i = 1; i <= 50; i++)
+            {
+                DataGridViewRow row = new DataGridViewRow();
+                row.HeaderCell = new DataGridViewRowHeaderCell();
+                row.HeaderCell.Value = i.ToString();
+
+                this.dataGridView1.Rows.Add(row);
             }
         }
     }
