@@ -3,7 +3,7 @@
 // </copyright>
 // Connor Chase.
 // 11796917.
-namespace SpreadSheetTests
+namespace SpreadSheetEngineTests
 {
     public class Tests
     {
