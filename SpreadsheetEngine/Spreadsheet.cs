@@ -7,6 +7,7 @@ namespace SpreadsheetEngine
 {
     using System;
     using System.Collections.Generic;
+    using System.ComponentModel;
     using System.Data;
     using System.Linq;
     using System.Text;
@@ -15,13 +16,8 @@ namespace SpreadsheetEngine
     /// <summary>
     /// Class to instantiate spreadsheet.
     /// </summary>
-    internal class Spreadsheet
+    internal class Spreadsheet : INotifyPropertyChanged
     {
-        private int rows;
-        private int columns;
-        private Cell[,] grid; // container for cells
-
-
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
         /// </summary>
@@ -29,11 +25,27 @@ namespace SpreadsheetEngine
         /// <param name="columns">columns.</param>
         public Spreadsheet(int rows, int columns)
         {
-            this.rows = rows;
-            this.columns = columns;
-            this.grid = new Cell[rows, columns];
+            this.Grid = new Cell[rows, columns];
             this.InitializeSpreadsheet(rows, columns);
         }
+
+        public Cell[,] Grid // container for cells
+        {
+            get
+            {
+                return this.Grid;
+            }
+
+            set
+            {
+                this.Grid = value;
+            }
+        }
+
+        /// <summary>
+        /// notifies when a property has changed.
+        /// </summary>
+        public event PropertyChangedEventHandler CellPropertyChanged = delegate { };  // delegate is "(sender, e) => { };" i like the word delegate more
 
         /// <summary>
         /// Gives each cell its proper row and column index.
@@ -46,7 +58,7 @@ namespace SpreadsheetEngine
             {
                 for (int j = 0; j < columns; j++)
                 {
-                    TextCell textCell = new TextCell(i, j);
+                    TextCell textCell = new TextCell(i, j); // this currently forces each cell to be a TextCell, which doesn't seem like good design. i am assuming that this will be changed later 
                     this.AddCell(textCell);
                 }
             }
@@ -58,7 +70,8 @@ namespace SpreadsheetEngine
         /// <param name="cell">Takes any cell object.</param>
         private void AddCell(Cell cell)
         {
-            this.grid[cell.RowIndex, cell.ColumnIndex] = cell;
+            cell.PropertyChanged += this.CellPropertyChanged;
+            this.Grid[cell.RowIndex, cell.ColumnIndex] = cell;
         }
     }
 }
