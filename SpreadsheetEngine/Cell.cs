@@ -66,5 +66,13 @@
                 }
             }
         }
+
+        /// <summary>
+        /// Gets the evaluated value of a cell.
+        /// </summary>
+        public string Value
+        {
+            get { return this.value; }
+        }
     }
 }
