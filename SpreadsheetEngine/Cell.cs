@@ -21,6 +21,15 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="Cell"/> class.
         /// </summary>
+        public Cell()
+        {
+            this.text = string.Empty;
+            this.value = string.Empty;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Cell"/> class.
+        /// </summary>
         /// <param name="rowIndex">row index.</param>
         /// <param name="columnIndex">column index.</param>
         public Cell(int rowIndex, int columnIndex)
@@ -28,6 +37,7 @@
             this.RowIndex = rowIndex;
             this.ColumnIndex = columnIndex;
             this.text = string.Empty;
+            this.value = string.Empty;
         }
 
         /// <summary>
@@ -67,7 +77,7 @@
             }
         }
 
-        /// <summary>
+        /// <summary>   
         /// Gets the evaluated value of a cell.
         /// </summary>
         public string Value
