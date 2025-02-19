@@ -18,7 +18,7 @@ namespace SpreadsheetEngine
     /// </summary>
     internal class Spreadsheet : INotifyPropertyChanged
     {
-        private Cell[,] grid;
+        private Cell[,]? grid; // this warning will have to be supressed
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
@@ -27,6 +27,11 @@ namespace SpreadsheetEngine
         /// <param name="columns">columns.</param>
         public Spreadsheet(int rows, int columns)
         {
+            if (rows <= 0 || columns <= 0)
+            {
+                throw new ArgumentException("Rows and columns must be greater than zero.");
+            }
+
             this.Grid = new Cell[rows, columns];
             this.InitializeSpreadsheet(rows, columns);
         }
@@ -34,15 +39,15 @@ namespace SpreadsheetEngine
         /// <summary>
         /// notifies when a property of any cell changes.
         /// </summary>
-        public event PropertyChangedEventHandler CellPropertyChanged;
+        public event PropertyChangedEventHandler? CellPropertyChanged;
 
         /// <summary>
         /// notifies when a property has changed.
         /// </summary>
-        public event PropertyChangedEventHandler PropertyChanged = delegate { };  // delegate is "(sender, e) => { };" i like the word delegate more
+        public event PropertyChangedEventHandler? PropertyChanged = delegate { };  // delegate is "(sender, e) => { };" i like the word delegate more
 
 
-        public Cell[,] Grid // container for cells
+        public Cell[,]? Grid // container for cells
         {
             get
             {
@@ -54,6 +59,16 @@ namespace SpreadsheetEngine
                 this.grid = value;
             }
         }
+
+        /// <summary>
+        /// Gets count of rows.
+        /// </summary>
+        public int RowCount { get; }
+
+        /// <summary>
+        /// Gets count of columns.
+        /// </summary>
+        public int ColumnCount { get; }
 
         /// <summary>
         /// Gives each cell its proper row and column index.
@@ -82,6 +97,12 @@ namespace SpreadsheetEngine
             this.Grid[cell.RowIndex, cell.ColumnIndex] = cell;
         }
 
+        /// <summary>
+        /// Gets the specified cell.
+        /// </summary>
+        /// <param name="rowIndex"> row index.</param>
+        /// <param name="columnIndex">column index.</param>
+        /// <returns>Returns the specified cell.</returns>
         public Cell GetCell(int rowIndex, int columnIndex)
         {
             return this.Grid[rowIndex, columnIndex];
