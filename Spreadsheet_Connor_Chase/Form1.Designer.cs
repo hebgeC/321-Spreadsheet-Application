@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             dataGridView1 = new DataGridView();
+            Demo = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -37,19 +38,30 @@
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Dock = DockStyle.Fill;
-            dataGridView1.Location = new Point(0, 0);
+            dataGridView1.Dock = DockStyle.Bottom;
+            dataGridView1.Location = new Point(0, 63);
             dataGridView1.Name = "dataGridView1";
             dataGridView1.RowHeadersWidth = 62;
-            dataGridView1.Size = new Size(800, 450);
+            dataGridView1.Size = new Size(800, 387);
             dataGridView1.TabIndex = 0;
             dataGridView1.CellContentClick += DataGridView1_CellContentClick;
+            // 
+            // Demo
+            // 
+            Demo.Location = new Point(327, 12);
+            Demo.Name = "Demo";
+            Demo.Size = new Size(112, 34);
+            Demo.TabIndex = 1;
+            Demo.Text = "Demo!";
+            Demo.UseVisualStyleBackColor = true;
+            Demo.Click += Demo_Click;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(Demo);
             Controls.Add(dataGridView1);
             Name = "Form1";
             Text = "Form1";
@@ -61,5 +73,6 @@
         #endregion
 
         private DataGridView dataGridView1;
+        private Button Demo;
     }
 }

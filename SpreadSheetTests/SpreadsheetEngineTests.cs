@@ -6,13 +6,16 @@
 namespace SpreadSheetEngineTests
 {
     using SpreadsheetEngine;
-    public class Tests
+    public class SpreadsheetEngineTests
     {
         [SetUp]
         public void Setup()
         {
         }
 
+        /// <summary>
+        /// tests the GetCell() function from Spreadsheet.
+        /// </summary>
         [Test]
         public void TestGetCell()
         {
@@ -20,6 +23,16 @@ namespace SpreadSheetEngineTests
             Cell testCell = spreadsheet.GetCell(1, 1);
             Assert.That(testCell.RowIndex, Is.EqualTo(1));
             Assert.That(testCell.ColumnIndex, Is.EqualTo(1));
+        }
+
+        /// <summary>
+        /// tests protected setValue() function from Cell.
+        /// </summary>
+        [Test]
+        public void TestSetValue()
+        {
+            Cell cell; 
+            cell.set
         }
     }
 }

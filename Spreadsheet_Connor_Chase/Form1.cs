@@ -6,11 +6,15 @@
 
 namespace Spreadsheet_Connor_Chase
 {
+    using SpreadsheetEngine;
+    using System.ComponentModel;
     /// <summary>
     /// The UI class for this Form.
     /// </summary>
     public partial class Form1 : Form
     {
+        private Spreadsheet spreadsheet;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Form1"/> class.
         /// </summary>
@@ -18,6 +22,18 @@ namespace Spreadsheet_Connor_Chase
         {
             this.InitializeComponent();
             this.InitializeDataGrid();
+            this.spreadsheet = new Spreadsheet(50, 26);
+            this.spreadsheet.CellPropertyChanged += this.Spreadsheet_CellPropertyChanged;
+        }
+
+        private void Spreadsheet_CellPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            // when a cells value changes, it gets updated in the datagridview
+            if (sender is Cell cell)
+            {
+                DataGridViewRow row = this.dataGridView1.Rows[cell.RowIndex];
+                row.Cells[cell.ColumnIndex].Value = cell.Value;
+            }
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -67,6 +83,11 @@ namespace Spreadsheet_Connor_Chase
 
                 this.dataGridView1.Rows.Add(row);
             }
+        }
+
+        private void Demo_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿namespace SpreadsheetEngine
 {
     using System.ComponentModel;
+    using System.Threading.Tasks.Sources;
 
     /// <summary>
     /// Base class of a single cell.
@@ -11,22 +12,22 @@
         /// <summary>
         /// text stored in the cell.
         /// </summary>
-        protected string text; // NOTE assignment says to use 'protected' so i neeed to supress warning
+        internal protected string text; // NOTE assignment says to use 'protected' so i neeed to supress warning
 
         /// <summary>
         /// evaluated value of the cell.
         /// </summary>
-        protected string value; // should be protected
+        internal protected string value; // should be protected
 
         /// <summary>
         /// row index field.
         /// </summary>
-        protected int rowIndex;
+        internal protected int rowIndex;
 
         /// <summary>
         /// column index field.
         /// </summary>
-        protected int columnIndex;
+        internal protected int columnIndex;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Cell"/> class.

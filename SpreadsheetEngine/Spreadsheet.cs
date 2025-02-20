@@ -16,7 +16,7 @@ namespace SpreadsheetEngine
     /// <summary>
     /// Class to instantiate spreadsheet.
     /// </summary>
-    internal class Spreadsheet
+    public class Spreadsheet
     {
         private Cell[,]? grid; // this warning will have to be supressed
 
@@ -33,7 +33,18 @@ namespace SpreadsheetEngine
             }
 
             this.Grid = new Cell[rows, columns];
-            this.InitializeSpreadsheet(rows, columns);
+            this.grid = new Cell[rows, columns];
+
+            for (int i = 0; i < rows; i++)
+            {
+                for (int j = 0; j < columns; j++)
+                {
+                    this.grid[i, j] = new TextCell(i, j);
+                    this.grid[i, j].rowIndex = i;
+                    this.grid[i, j].columnIndex = j;
+                    this.grid[i, j].PropertyChanged += this.Cell_PropertyChanged;
+                }
+            }
         }
 
         /// <summary>
@@ -44,27 +55,30 @@ namespace SpreadsheetEngine
         /// <summary>
         /// This LISTENS for any changes in a cell, and forwards the event to CellPropertyChanged.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void Cell_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        /// <param name="sender"> sender.</param>
+        /// <param name="e"> e.</param>
+        private void Cell_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            // this is where i do part 6 for the love of god
-
+            // this is where i do part 6 
             // if the text of the cell changed, then Spreadsheet updates the Value of the cell
             // if Text does not start with '=', then Value = Text.
+
             // detect when the 'Text' property changes.
-            if (e.PropertyName == "Text")
+            if (sender is Cell cell && e.PropertyName == "Text")
             {
                 // check the first char in string for '='
-                if (sender is Cell cell && cell.Text.StartsWith("="))
+                if (cell.Text.StartsWith("="))
                 {
-                    // formula stuff goes here
+                    // formula
+                    // for now we assume that the name of another cell follows '='
+                    string cellContent = cell.Text.Substring(1);
+                    // TODO figure this out
                 }
 
                 // just copy Text to Value
                 else
                 {
-                    cell. = cell.Text;
+                    cell.value = cell.Text;
                 }
             }
         }
@@ -91,33 +105,6 @@ namespace SpreadsheetEngine
         /// Gets count of columns.
         /// </summary>
         public int ColumnCount { get; }
-
-        /// <summary>
-        /// Gives each cell its proper row and column index.
-        /// </summary>
-        /// <param name="rows">rows.</param>
-        /// <param name="columns">columns.</param>
-        private void InitializeSpreadsheet(int rows, int columns)
-        {
-            for (int i = 0; i < rows; i++)
-            {
-                for (int j = 0; j < columns; j++)
-                {
-                    Cell textCell = new TextCell(i, j); // this currently forces each cell to be a TextCell, which doesn't seem like good design. i am assuming that this will be changed later 
-                    this.AddCell(textCell);
-                }
-            }
-        }
-
-        /// <summary>
-        /// Adds cell to spreadsheet.
-        /// </summary>
-        /// <param name="cell">Takes any cell object.</param>
-        private void AddCell(Cell cell)
-        {
-            cell.PropertyChanged += this.CellPropertyChanged; // the cell event subscribes to the spreadsheet event
-            this.Grid[cell.RowIndex, cell.ColumnIndex] = cell;
-        }
 
         /// <summary>
         /// Gets the specified cell.
