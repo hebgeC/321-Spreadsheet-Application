@@ -16,7 +16,7 @@ namespace SpreadsheetEngine
     /// <summary>
     /// Class to instantiate spreadsheet.
     /// </summary>
-    internal class Spreadsheet : INotifyPropertyChanged
+    internal class Spreadsheet
     {
         private Cell[,]? grid; // this warning will have to be supressed
 
@@ -39,13 +39,35 @@ namespace SpreadsheetEngine
         /// <summary>
         /// notifies when a property of any cell changes.
         /// </summary>
-        public event PropertyChangedEventHandler? CellPropertyChanged;
+        public event PropertyChangedEventHandler? CellPropertyChanged = delegate { };
 
         /// <summary>
-        /// notifies when a property has changed.
+        /// This LISTENS for any changes in a cell, and forwards the event to CellPropertyChanged.
         /// </summary>
-        public event PropertyChangedEventHandler? PropertyChanged = delegate { };  // delegate is "(sender, e) => { };" i like the word delegate more
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Cell_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            // this is where i do part 6 for the love of god
 
+            // if the text of the cell changed, then Spreadsheet updates the Value of the cell
+            // if Text does not start with '=', then Value = Text.
+            // detect when the 'Text' property changes.
+            if (e.PropertyName == "Text")
+            {
+                // check the first char in string for '='
+                if (sender is Cell cell && cell.Text.StartsWith("="))
+                {
+                    // formula stuff goes here
+                }
+
+                // just copy Text to Value
+                else
+                {
+                    cell. = cell.Text;
+                }
+            }
+        }
 
         public Cell[,]? Grid // container for cells
         {

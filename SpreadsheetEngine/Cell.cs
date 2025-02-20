@@ -19,6 +19,16 @@
         protected string value; // should be protected
 
         /// <summary>
+        /// row index field.
+        /// </summary>
+        protected int rowIndex;
+
+        /// <summary>
+        /// column index field.
+        /// </summary>
+        protected int columnIndex;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="Cell"/> class.
         /// </summary>
         public Cell()
@@ -73,11 +83,13 @@
 
                     // call PropertyChanged whenever this property is updated
                     this.PropertyChanged(this, new PropertyChangedEventArgs(this.Text));
+
+                                                                             // ^^-passing in the property name
                 }
             }
         }
 
-        /// <summary>   
+        /// <summary>
         /// Gets the evaluated value of a cell.
         /// </summary>
         public string Value
