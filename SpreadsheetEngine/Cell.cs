@@ -12,22 +12,22 @@
         /// <summary>
         /// text stored in the cell.
         /// </summary>
-        internal protected string text; // NOTE assignment says to use 'protected' so i neeed to supress warning
+        protected internal string text; // NOTE assignment says to use 'protected' so i neeed to supress warning
 
         /// <summary>
         /// evaluated value of the cell.
         /// </summary>
-        internal protected string value; // should be protected
+        protected internal string value; // should be protected
 
         /// <summary>
         /// row index field.
         /// </summary>
-        internal protected int rowIndex;
+        protected internal int rowIndex;
 
         /// <summary>
         /// column index field.
         /// </summary>
-        internal protected int columnIndex;
+        protected internal int columnIndex;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Cell"/> class.
@@ -54,7 +54,7 @@
         /// <summary>
         /// notifies when a property has changed.
         /// </summary>
-        public event PropertyChangedEventHandler PropertyChanged = delegate { };  // delegate is "(sender, e) => { };" i like the word delegate more
+        public event PropertyChangedEventHandler PropertyChanged = (sender, e) => { };  // delegate is "(sender, e) => { };" i like the word delegate more
 
         /// <summary>
         /// Gets row index.

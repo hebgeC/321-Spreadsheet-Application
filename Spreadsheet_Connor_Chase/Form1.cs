@@ -6,8 +6,10 @@
 
 namespace Spreadsheet_Connor_Chase
 {
-    using SpreadsheetEngine;
     using System.ComponentModel;
+    using System.Security.Cryptography;
+    using SpreadsheetEngine;
+
     /// <summary>
     /// The UI class for this Form.
     /// </summary>
@@ -26,6 +28,11 @@ namespace Spreadsheet_Connor_Chase
             this.spreadsheet.CellPropertyChanged += this.Spreadsheet_CellPropertyChanged;
         }
 
+        /// <summary>
+        /// handler for property changes in spreadsheet.
+        /// </summary>
+        /// <param name="sender">sender.</param>
+        /// <param name="e">e.</param>
         private void Spreadsheet_CellPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             // when a cells value changes, it gets updated in the datagridview
@@ -36,14 +43,21 @@ namespace Spreadsheet_Connor_Chase
             }
         }
 
-
-
         private void Form1_Load(object sender, EventArgs e)
         {
         }
 
         private void DataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
+        }
+
+        private void DataGridView1_CellEndEdit(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex >= 0)
+            {
+                string newValue = this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value?.ToString() ?? string.Empty;
+                this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = newValue;
+            }
         }
 
         /// <summary>
@@ -87,17 +101,31 @@ namespace Spreadsheet_Connor_Chase
             }
         }
 
+        /// <summary>
+        /// populates columns A and B, as well as random 50 cells.
+        /// </summary>
+        /// <param name="sender">sender.</param>
+        /// <param name="e">e.</param>
         private void Demo_Click(object sender, EventArgs e)
         {
-            this.spreadsheet.GetCell(1, 1).Text = "It Worked!!";
-
-            this.spreadsheet.GetCell(2, 2).Text = "=B2";
-
-            for (int i = 1; i <= 50; i++)
+            for (int i = 0; i < 50; i++)
             {
-                R
+                Random rnd = new Random();
+                int ranRowIndex = rnd.Next(1, 50);
+                int ranColumnIndex = rnd.Next(1, 26);
+
+                // populate random cells
+                this.spreadsheet.GetCell(ranRowIndex, ranColumnIndex).Text = "It Worked!!";
             }
 
+            for (int i = 0; i < 50; i++)
+            {
+                // populate all "B" cells
+                this.spreadsheet.GetCell(i, 1).Text = "this is cell B" + (i + 1);
+
+                // populate all "A" cells
+                this.spreadsheet.GetCell(i, 0).Text = "=B" + (i + 1);
+            }
         }
     }
 }

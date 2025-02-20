@@ -45,6 +45,7 @@
             dataGridView1.Size = new Size(800, 450);
             dataGridView1.TabIndex = 0;
             dataGridView1.CellContentClick += DataGridView1_CellContentClick;
+            dataGridView1.CellEndEdit += DataGridView1_CellEndEdit;
             // 
             // Demo
             // 

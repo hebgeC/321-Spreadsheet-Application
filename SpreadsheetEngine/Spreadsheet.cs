@@ -50,10 +50,10 @@ namespace SpreadsheetEngine
         /// <summary>
         /// notifies when a property of any cell changes.
         /// </summary>
-        public event PropertyChangedEventHandler? CellPropertyChanged = delegate { };
+        public event PropertyChangedEventHandler? CellPropertyChanged = (sender, e) => { };
 
         /// <summary>
-        /// This LISTENS for any changes in a cell, and forwards the event to CellPropertyChanged.
+        /// Gets this LISTENS for any changes in a cell, and forwards the event to CellPropertyChanged.
         /// </summary>
         /// <param name="sender"> sender.</param>
         /// <param name="e"> e.</param>
@@ -81,7 +81,7 @@ namespace SpreadsheetEngine
 
         private void Cell_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            // this is where i do part 6 
+            // this is where i do part 6
             // if the text of the cell changed, then Spreadsheet updates the Value of the cell
             // if Text does not start with '=', then Value = Text.
 
@@ -89,7 +89,7 @@ namespace SpreadsheetEngine
             if (sender is Cell cell && e.PropertyName == "Text")
             {
                 // check the first char in string for '='
-                if (cell.Text.StartsWith("="))
+                if (cell.Text.StartsWith("=") && cell.Text.Length == 3)
                 {
                     // formula
                     // for now we assume that the name of another cell follows '='. example B2
