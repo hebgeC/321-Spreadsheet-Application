@@ -36,6 +36,8 @@ namespace Spreadsheet_Connor_Chase
             }
         }
 
+
+
         private void Form1_Load(object sender, EventArgs e)
         {
         }
@@ -88,6 +90,14 @@ namespace Spreadsheet_Connor_Chase
         private void Demo_Click(object sender, EventArgs e)
         {
             this.spreadsheet.GetCell(1, 1).Text = "It Worked!!";
+
+            this.spreadsheet.GetCell(2, 2).Text = "=B2";
+
+            for (int i = 1; i <= 50; i++)
+            {
+                R
+            }
+
         }
     }
 }

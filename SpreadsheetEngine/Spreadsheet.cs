@@ -10,6 +10,7 @@ namespace SpreadsheetEngine
     using System.ComponentModel;
     using System.Data;
     using System.Linq;
+    using System.Runtime.CompilerServices;
     using System.Text;
     using System.Threading.Tasks;
 
@@ -91,9 +92,14 @@ namespace SpreadsheetEngine
                 if (cell.Text.StartsWith("="))
                 {
                     // formula
-                    // for now we assume that the name of another cell follows '='
-                    string cellContent = cell.Text.Substring(1);
-                    // TODO figure this out
+                    // for now we assume that the name of another cell follows '='. example B2
+                    int specifiedColumn = char.ToUpper(cell.Text[1]) - 'A';
+                    int specifiedRow = Convert.ToInt32(cell.Text[2..]) - 1;
+
+                    // pull value from specified cell and put in current cell
+
+                    string specifiedCellContent = this.GetCell(specifiedRow, specifiedColumn).Value;
+                    cell.value = specifiedCellContent;
                 }
 
                 // just copy Text to Value
