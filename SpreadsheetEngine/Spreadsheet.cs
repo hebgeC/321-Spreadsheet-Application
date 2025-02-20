@@ -79,6 +79,11 @@ namespace SpreadsheetEngine
             return this.grid[rowIndex, columnIndex];
         }
 
+        /// <summary>
+        /// Defines what to do when a cell property has been changed.
+        /// </summary>
+        /// <param name="sender">sender.</param>
+        /// <param name="e">e.</param>
         private void Cell_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             // this is where i do part 6
