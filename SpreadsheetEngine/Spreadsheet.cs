@@ -18,7 +18,7 @@ namespace SpreadsheetEngine
     /// </summary>
     public class Spreadsheet
     {
-        private Cell[,]? grid; // this warning will have to be supressed
+        private Cell[,] grid; // this warning will have to be supressed
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
@@ -32,7 +32,6 @@ namespace SpreadsheetEngine
                 throw new ArgumentException("Rows and columns must be greater than zero.");
             }
 
-            this.Grid = new Cell[rows, columns];
             this.grid = new Cell[rows, columns];
 
             for (int i = 0; i < rows; i++)
@@ -57,6 +56,28 @@ namespace SpreadsheetEngine
         /// </summary>
         /// <param name="sender"> sender.</param>
         /// <param name="e"> e.</param>
+
+        /// <summary>
+        /// Gets count of rows.
+        /// </summary>
+        public int RowCount { get; }
+
+        /// <summary>
+        /// Gets count of columns.
+        /// </summary>
+        public int ColumnCount { get; }
+
+        /// <summary>
+        /// Gets the specified cell.
+        /// </summary>
+        /// <param name="rowIndex"> row index.</param>
+        /// <param name="columnIndex">column index.</param>
+        /// <returns>Returns the specified cell.</returns>
+        public Cell GetCell(int rowIndex, int columnIndex)
+        {
+            return this.grid[rowIndex, columnIndex];
+        }
+
         private void Cell_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             // this is where i do part 6 
@@ -80,41 +101,12 @@ namespace SpreadsheetEngine
                 {
                     cell.value = cell.Text;
                 }
-            }
-        }
 
-        public Cell[,]? Grid // container for cells
-        {
-            get
-            {
-                return this.grid;
+                // update grid
+                this.grid[cell.RowIndex, cell.columnIndex].value = cell.Value;
             }
 
-            set
-            {
-                this.grid = value;
-            }
-        }
-
-        /// <summary>
-        /// Gets count of rows.
-        /// </summary>
-        public int RowCount { get; }
-
-        /// <summary>
-        /// Gets count of columns.
-        /// </summary>
-        public int ColumnCount { get; }
-
-        /// <summary>
-        /// Gets the specified cell.
-        /// </summary>
-        /// <param name="rowIndex"> row index.</param>
-        /// <param name="columnIndex">column index.</param>
-        /// <returns>Returns the specified cell.</returns>
-        public Cell GetCell(int rowIndex, int columnIndex)
-        {
-            return this.Grid[rowIndex, columnIndex];
+            this.CellPropertyChanged?.Invoke(sender, e);
         }
     }
 }

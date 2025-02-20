@@ -39,16 +39,16 @@
             dataGridView1.AllowUserToDeleteRows = false;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView1.Dock = DockStyle.Bottom;
-            dataGridView1.Location = new Point(0, 63);
+            dataGridView1.Location = new Point(0, 44);
             dataGridView1.Name = "dataGridView1";
             dataGridView1.RowHeadersWidth = 62;
-            dataGridView1.Size = new Size(800, 387);
+            dataGridView1.Size = new Size(800, 406);
             dataGridView1.TabIndex = 0;
             dataGridView1.CellContentClick += DataGridView1_CellContentClick;
             // 
             // Demo
             // 
-            Demo.Location = new Point(327, 12);
+            Demo.Location = new Point(338, 12);
             Demo.Name = "Demo";
             Demo.Size = new Size(112, 34);
             Demo.TabIndex = 1;

@@ -29,7 +29,7 @@ namespace Spreadsheet_Connor_Chase
         private void Spreadsheet_CellPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             // when a cells value changes, it gets updated in the datagridview
-            if (sender is Cell cell)
+            if (sender is Cell cell && e.PropertyName == "Text")
             {
                 DataGridViewRow row = this.dataGridView1.Rows[cell.RowIndex];
                 row.Cells[cell.ColumnIndex].Value = cell.Value;
@@ -87,7 +87,7 @@ namespace Spreadsheet_Connor_Chase
 
         private void Demo_Click(object sender, EventArgs e)
         {
-
+            this.spreadsheet.GetCell(1, 1).Text = "It Worked!!";
         }
     }
 }

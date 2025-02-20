@@ -83,7 +83,7 @@
                     this.text = value;
 
                     // call PropertyChanged whenever this property is updated
-                    this.PropertyChanged(this, new PropertyChangedEventArgs(this.Text));
+                    this.PropertyChanged(this, new PropertyChangedEventArgs(nameof(this.Text)));
 
                                                                              // ^^-passing in the property name
                 }
