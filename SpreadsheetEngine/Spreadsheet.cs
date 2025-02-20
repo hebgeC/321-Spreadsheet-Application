@@ -88,8 +88,9 @@ namespace SpreadsheetEngine
             // detect when the 'Text' property changes.
             if (sender is Cell cell && e.PropertyName == "Text")
             {
+                string numberContent = cell.Text.Substring(2);
                 // check the first char in string for '='
-                if (cell.Text.StartsWith("=") && cell.Text.Length == 3)
+                if (cell.Text.StartsWith("=") && cell.Text.Length >= 2 && Convert.ToInt32(numberContent) <= 50)
                 {
                     // formula
                     // for now we assume that the name of another cell follows '='. example B2
