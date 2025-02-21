@@ -111,8 +111,8 @@ namespace Spreadsheet_Connor_Chase
             for (int i = 0; i < 50; i++)
             {
                 Random rnd = new Random();
-                int ranRowIndex = rnd.Next(1, 50);
-                int ranColumnIndex = rnd.Next(1, 26);
+                int ranRowIndex = rnd.Next(0, 50);
+                int ranColumnIndex = rnd.Next(0, 26);
 
                 // populate random cells
                 this.spreadsheet.GetCell(ranRowIndex, ranColumnIndex).Text = "It Worked!!";

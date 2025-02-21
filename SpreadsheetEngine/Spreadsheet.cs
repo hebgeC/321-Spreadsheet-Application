@@ -93,26 +93,30 @@ namespace SpreadsheetEngine
             // detect when the 'Text' property changes.
             if (sender is Cell cell && e.PropertyName == "Text")
             {
-                string numberContent = cell.Text.Substring(2);
-                // check the first char in string for '='
-                if (cell.Text.StartsWith("=") && cell.Text.Length >= 2 && Convert.ToInt32(numberContent) <= 50)
+                if (cell.Text.Length > 1)
                 {
-                    // formula
-                    // for now we assume that the name of another cell follows '='. example B2
-                    int specifiedColumn = char.ToUpper(cell.Text[1]) - 'A';
-                    int specifiedRow = Convert.ToInt32(cell.Text[2..]) - 1;
+                    string numberContent = cell.Text.Substring(2);
+                    // check the first char in string for '='
+                    if (cell.Text.StartsWith("=") && cell.Text.Length >= 3 && Convert.ToInt32(numberContent) <= 50)
+                    {
+                        // formula
+                        // for now we assume that the name of another cell follows '='. example B2
+                        int specifiedColumn = char.ToUpper(cell.Text[1]) - 'A';
+                        int specifiedRow = Convert.ToInt32(cell.Text[2..]) - 1;
 
-                    // pull value from specified cell and put in current cell
+                        // pull value from specified cell and put in current cell
 
-                    string specifiedCellContent = this.GetCell(specifiedRow, specifiedColumn).Value;
-                    cell.value = specifiedCellContent;
+                        string specifiedCellContent = this.GetCell(specifiedRow, specifiedColumn).Value;
+                        cell.value = specifiedCellContent;
+                    }
+
+                    // just copy Text to Value
+                    else
+                    {
+                        cell.value = cell.Text;
+                    }
                 }
 
-                // just copy Text to Value
-                else
-                {
-                    cell.value = cell.Text;
-                }
 
                 // update grid
                 this.grid[cell.RowIndex, cell.columnIndex].value = cell.Value;
