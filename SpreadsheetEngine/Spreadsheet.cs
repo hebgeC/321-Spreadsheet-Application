@@ -125,4 +125,20 @@ namespace SpreadsheetEngine
             this.CellPropertyChanged?.Invoke(sender, e);
         }
     }
+
+    /// <summary>
+    /// Wraps Cell in TextCell.
+    /// </summary>
+    internal class TextCell : Cell
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TextCell"/> class.
+        /// </summary>
+        /// <param name="rowIndex">row index.</param>
+        /// <param name="columnIndex">column index.</param>
+        public TextCell(int rowIndex, int columnIndex)
+        : base(rowIndex, columnIndex)
+        {
+        }
+    }
 }
