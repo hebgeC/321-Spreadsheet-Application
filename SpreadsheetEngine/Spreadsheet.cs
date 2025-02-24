@@ -76,6 +76,16 @@ namespace SpreadsheetEngine
         /// <returns>Returns the specified cell.</returns>
         public Cell GetCell(int rowIndex, int columnIndex)
         {
+            if (rowIndex < 0 || rowIndex >= this.grid.GetLength(0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(rowIndex), "rowIndex is out of bounds");
+            }
+
+            if (columnIndex < 0 || columnIndex >= this.grid.GetLength(1))
+            {
+                throw new ArgumentOutOfRangeException(nameof(columnIndex), "columnIndex is out of bounds");
+            }
+
             return this.grid[rowIndex, columnIndex];
         }
 
