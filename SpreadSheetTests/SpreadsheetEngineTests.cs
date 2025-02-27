@@ -138,6 +138,21 @@ namespace SpreadSheetEngineTests
         }
 
         /// <summary>
+        /// tests Evaluate with division by Zero.
+        /// </summary>
+        [TestCase]
+        public void TestEvaluate_divByZero()
+        {
+            string input = "8/0";
+            ExpressionTree tree = new ExpressionTree(input);
+
+            Exception exception = Assert.Throws<Exception>(() => tree.Evaluate());
+
+            Assert.AreEqual("Cant divide by Zero", exception.Message);
+        }
+
+
+        /// <summary>
         /// tests ConvertToPostfix with a simple expression.
         /// </summary>
         [TestCase]

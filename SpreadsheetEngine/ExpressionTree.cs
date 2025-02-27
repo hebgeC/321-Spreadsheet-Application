@@ -207,6 +207,7 @@ namespace SpreadsheetEngine
                         return this.Evaluate(operatorNode.Left) * this.Evaluate(operatorNode.Right);
                     case "/":
                         return this.Evaluate(operatorNode.Right) / this.Evaluate(operatorNode.Left);
+
                     default: // if it is not any of the operators that we support, throw an exception:
                         throw new NotSupportedException(
                             "Operator " + operatorNode.Operator.ToString() + " not supported.");
