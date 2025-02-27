@@ -95,10 +95,10 @@ namespace SpreadSheetEngineTests
         [TestCase]
         public void TestEvaluate_subtraction()
         {
-            string input = "2-1";
+            string input = "6-3-2-1";
             ExpressionTree tree = new ExpressionTree(input);
 
-            double expected = 1;
+            double expected = 0;
 
             double result = tree.Evaluate();
 
@@ -144,7 +144,7 @@ namespace SpreadSheetEngineTests
         public void TestConvertToPostfix_simple()
         {
             string input = "A+B+C";
-            List<string> expected = new List<string> { "A", "B", "C", "+", "+" };
+            List<string> expected = new List<string> { "A", "B", "+", "C", "+" };
 
             List<string> result = (List<string>)convertToPostfixMethod.Invoke(testPostfix_instance, new object[] { input });
 

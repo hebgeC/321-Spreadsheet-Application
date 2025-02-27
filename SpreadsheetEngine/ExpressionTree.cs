@@ -90,74 +90,49 @@ namespace SpreadsheetEngine
         private List<string> ConvertToPostfix(string expression)
         {
             char[] operators = { '+', '-', '*', '/' };
-
             Stack<char> stack = new Stack<char>();
-
             StringBuilder currentTerm = new StringBuilder();
+            List<string> postfixExpression = new List<string>();
 
-            // array containg expression in postfix notation. each constant, variable, and operator is treated as a string.
-            List<string> postfix = new List<string>();
-
-            foreach (char character in expression.ToCharArray())
+            foreach (char character in expression)
             {
-                // check for operator
                 if (operators.Contains(character))
                 {
-                    // push operator onto stack if the stack is empty
-                    if (stack.Count == 0)
+                    // add the current term to the resulting postfixExpression expresssion.
+                    if (currentTerm.Length > 0)
                     {
-                        stack.Push(character);
-                    }
-                    else if (this.PriorityLevel(stack.Peek()) > this.PriorityLevel(character))
-                    {
-                        // incoming operator has lower priority that top stack operator
-                        // need to pop stack until top operator has less priority or the stack is empty
-                        while (stack.Count != 0)
-                        {
-                            if (this.PriorityLevel(stack.Peek()) < this.PriorityLevel(character))
-                            {
-                                // append the operator to the resulting postfix expression
-                                postfix.Append(stack.Pop().ToString());
-                            }
-                        }
-
-                        // now we can put the incoming operator on the stack
-                        stack.Push(character);
-                    }
-                    else
-                    {
-                        stack.Push(character);
+                        postfixExpression.Add(currentTerm.ToString());
+                        currentTerm.Clear();
                     }
 
-                    // add the current term to the resulting postfix expression
-                    postfix.Add(currentTerm.ToString());
+                    // pop operators from the stack if the incoming operator has a lower priority than the operator on top of the stack
+                    while (stack.Count > 0 && this.PriorityLevel(stack.Peek()) >= this.PriorityLevel(character))
+                    {
+                        postfixExpression.Add(stack.Pop().ToString());
+                    }
 
-                    // need to empty this so that we can record the next term.
-                    currentTerm.Clear();
+                    // push the incoming operator onto the stack
+                    stack.Push(character);
                 }
-
-                // constant or variable
                 else
                 {
+                    // build the current term with the incoming character. if we make it here, we know it isnt an operator
                     currentTerm.Append(character);
                 }
-
-                expression = expression.Remove(0, 1);
             }
 
-            // reached the end of the expression. pop remaining operators from stack
-            if (expression.Length == 0)
+            // at this point weve gone through every character in the expression, so we add the current term to the resulting postfixExpression expression
+            postfixExpression.Add(currentTerm.ToString());
+
+            // add any remaining operators from the stack
+            while (stack.Count > 0)
             {
-                postfix.Add(currentTerm.ToString());
-
-                while (stack.Count > 0)
-                {
-                    postfix.Add(stack.Pop().ToString());
-                }
+                postfixExpression.Add(stack.Pop().ToString());
             }
 
-            return postfix;
+            return postfixExpression;
         }
+
 
         /// <summary>
         /// returns the priority level of a given operator.
@@ -227,7 +202,7 @@ namespace SpreadsheetEngine
                     case "+":
                         return this.Evaluate(operatorNode.Left) + this.Evaluate(operatorNode.Right);
                     case "-":
-                        return this.Evaluate(operatorNode.Left) - this.Evaluate(operatorNode.Right);
+                        return -1 * (this.Evaluate(operatorNode.Left) - this.Evaluate(operatorNode.Right));
                     case "*":
                         return this.Evaluate(operatorNode.Left) * this.Evaluate(operatorNode.Right);
                     case "/":
