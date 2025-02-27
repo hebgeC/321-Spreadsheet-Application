@@ -64,14 +64,20 @@ namespace SpreadSheetEngineTests
             Assert.Throws<ArgumentOutOfRangeException>(() => spreadsheet.GetCell(0, -5));
         }
 
+        /// <summary>
+        /// Tests SetVairable.
+        /// </summary>
         [Test]
         public void TestSetVariable()
         {
             Assert.Fail();
         }
 
-        [Test]
-        public void TestEvaluate()
+        /// <summary>
+        /// tests Evaluate with '+' operator.
+        /// </summary>
+        [TestCase]
+        public void TestEvaluate_addition()
         {
             string input = "1+1+1+1";
             ExpressionTree tree = new ExpressionTree(input);
@@ -83,6 +89,73 @@ namespace SpreadSheetEngineTests
             Assert.AreEqual(expected, result);
         }
 
+        /// <summary>
+        /// tests Evaluate with subtration and negative numbers.
+        /// </summary>
+        [TestCase]
+        public void TestEvaluate_subtraction()
+        {
+            string input = "2-1";
+            ExpressionTree tree = new ExpressionTree(input);
+
+            double expected = 1;
+
+            double result = tree.Evaluate();
+
+            Assert.AreEqual(expected, result);
+        }
+
+        /// <summary>
+        /// tests Evaluate with multiplication.
+        /// </summary>
+        [TestCase]
+        public void TestEvaluate_mult()
+        {
+            string input = "2*3";
+            ExpressionTree tree = new ExpressionTree(input);
+
+            double expected = 6;
+
+            double result = tree.Evaluate();
+
+            Assert.AreEqual(expected, result);
+        }
+
+        /// <summary>
+        /// tests Evaluate with division.
+        /// </summary>
+        [TestCase]
+        public void TestEvaluate_div()
+        {
+            string input = "8/4";
+            ExpressionTree tree = new ExpressionTree(input);
+
+            double expected = 2;
+
+            double result = tree.Evaluate();
+
+            Assert.AreEqual(expected, result);
+        }
+
+        /// <summary>
+        /// tests Evaluate with negative numbers.
+        /// </summary>
+        [TestCase]
+        public void TestEvaluate_negative()
+        {
+            string input = "-3+2";
+            ExpressionTree tree = new ExpressionTree(input);
+
+            double expected = -1;
+
+            double result = tree.Evaluate();
+
+            Assert.AreEqual(expected, result);
+        }
+
+        /// <summary>
+        /// tests ConvertToPostfix with a simple expression.
+        /// </summary>
         [Test]
         public void TestConvertToPostfix_simple()
         {
