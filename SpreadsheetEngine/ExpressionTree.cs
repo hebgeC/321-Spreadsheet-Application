@@ -206,6 +206,11 @@ namespace SpreadsheetEngine
                     case "*":
                         return this.Evaluate(operatorNode.Left) * this.Evaluate(operatorNode.Right);
                     case "/":
+                        if (this.Evaluate(operatorNode.Left) == 0)
+                        {
+                            throw new Exception("Cant divide by Zero");
+                        }
+
                         return this.Evaluate(operatorNode.Right) / this.Evaluate(operatorNode.Left);
 
                     default: // if it is not any of the operators that we support, throw an exception:
