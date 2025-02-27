@@ -8,8 +8,35 @@ namespace SpreadsheetEngine
 {
     internal class ExpressionTree
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ExpressionTree"/> class.
+        /// Build expression tree from given expression.
+        /// </summary>
+        /// <param name="expression">expression to build tree from.</param>
         public ExpressionTree(string expression)
         {
+            // construct the tree from the given expression
+            // 1. will need to parse string first
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Sets the specified variable within the ExpressionTree variables dictionary.
+        /// </summary>
+        /// <param name="variableName">variable name to set.</param>
+        /// <param name="variableValue">variable value to set.</param>
+        public void SetVariable(string variableName, double variableValue)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// evaluates the expression to a double value.
+        /// </summary>
+        /// <returns>evaluated value of expression.</returns>
+        public double Evaluate()
+        {
+            throw new NotImplementedException();
         }
     }
 }
