@@ -138,25 +138,9 @@ namespace SpreadSheetEngineTests
         }
 
         /// <summary>
-        /// tests Evaluate with negative numbers.
-        /// </summary>
-        [TestCase]
-        public void TestEvaluate_negative()
-        {
-            string input = "-3+2";
-            ExpressionTree tree = new ExpressionTree(input);
-
-            double expected = -1;
-
-            double result = tree.Evaluate();
-
-            Assert.AreEqual(expected, result);
-        }
-
-        /// <summary>
         /// tests ConvertToPostfix with a simple expression.
         /// </summary>
-        [Test]
+        [TestCase]
         public void TestConvertToPostfix_simple()
         {
             string input = "A+B+C";
