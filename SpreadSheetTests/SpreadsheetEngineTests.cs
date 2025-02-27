@@ -151,15 +151,14 @@ namespace SpreadSheetEngineTests
             Assert.AreEqual("Cant divide by Zero", exception.Message);
         }
 
-
         /// <summary>
         /// tests ConvertToPostfix with a simple expression.
         /// </summary>
         [TestCase]
         public void TestConvertToPostfix_simple()
         {
-            string input = "A+B+C";
-            List<string> expected = new List<string> { "A", "B", "+", "C", "+" };
+            string input = "A1+B+C";
+            List<string> expected = new List<string> { "A1", "B", "+", "C", "+" };
 
             List<string> result = (List<string>)convertToPostfixMethod.Invoke(testPostfix_instance, new object[] { input });
 

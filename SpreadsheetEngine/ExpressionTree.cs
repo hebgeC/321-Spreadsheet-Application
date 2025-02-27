@@ -14,7 +14,7 @@ namespace SpreadsheetEngine
     /// <summary>
     /// Constructs expression tree to evaluate given expression.
     /// </summary>
-    internal class ExpressionTree
+    public class ExpressionTree
     {
         private Dictionary<string, double> variables = []; // this notation '[]' is the same as 'new Dictionary<string, double>()'
 
@@ -202,7 +202,7 @@ namespace SpreadsheetEngine
                     case "+":
                         return this.Evaluate(operatorNode.Left) + this.Evaluate(operatorNode.Right);
                     case "-":
-                        return -1 * (this.Evaluate(operatorNode.Left) - this.Evaluate(operatorNode.Right));
+                        return (this.Evaluate(operatorNode.Right) - this.Evaluate(operatorNode.Left));
                     case "*":
                         return this.Evaluate(operatorNode.Left) * this.Evaluate(operatorNode.Right);
                     case "/":
