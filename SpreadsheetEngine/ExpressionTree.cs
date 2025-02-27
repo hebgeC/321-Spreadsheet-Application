@@ -64,9 +64,88 @@ namespace SpreadsheetEngine
         //    return Node temp = new Node();
         //}
 
+
         private List<string> ConvertToPostfix(string expression)
         {
-            throw new NotImplementedException();
+            char[] operators = { '+', '-', '*', '/' };
+
+            Stack<char> stack = new Stack<char>();
+
+            StringBuilder currentTerm = new StringBuilder();
+
+            // array containg expression in postfix notation. each constant, variable, and operator is treated as a string.
+            List<string> postfix = new List<string>();
+
+            foreach (char character in expression.ToCharArray())
+            {
+                // check for operator
+                if (operators.Contains(character))
+                {
+                    // push operator onto stack if the stack is empty
+                    if (stack.Count == 0)
+                    {
+                        stack.Push(character);
+                    }
+                    else if (this.PriorityLevel(stack.Peek()) > this.PriorityLevel(character))
+                    {
+                        // incoming operator has lower priority that top stack operator
+                        // need to pop stack until top operator has less priority or the stack is empty
+                        while (stack.Count != 0)
+                        {
+                            if (this.PriorityLevel(stack.Peek()) < this.PriorityLevel(character))
+                            {
+                                // append the operator to the resulting postfix expression
+                                postfix.Append(stack.Pop().ToString());
+                            }
+                        }
+
+                        // now we can put the incoming operator on the stack
+                        stack.Push(character);
+                    }
+
+                    // add the current term to the resulting postfix expression
+                    postfix.Add(currentTerm.ToString());
+
+                    // need to empty this so that we can record the next term.
+                    currentTerm.Clear();
+                }
+
+                // constant or variable
+                else
+                {
+                    currentTerm.Append(character);
+                }
+                expression = expression.Remove(0, 1);
+            }
+
+            // reached the end of the expression. pop remaining operators from stack
+            if (expression.Length == 0)
+            {
+                postfix.Add(currentTerm.ToString());
+
+                while (stack.Count > 0)
+                {
+                    postfix.Add(stack.Pop().ToString());
+                }
+            }
+
+            return postfix;
+        }
+
+        private int PriorityLevel(char operator1)
+        {
+            if (operator1 == '+' || operator1 == '-')
+            {
+                return 1;
+            }
+            else if (operator1 == '*' || operator1 == '/')
+            {
+                return 2;
+            }
+            else
+            {
+                return 0;
+            }
         }
 
 
