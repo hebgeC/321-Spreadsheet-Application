@@ -1,13 +1,51 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿// <copyright file="ExpressionTree.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace SpreadsheetEngine
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Text;
+    using System.Threading.Tasks;
+
+    /// <summary>
+    /// Constructs expression tree to evaluate given expression.
+    /// </summary>
     internal class ExpressionTree
     {
+        private Dictionary<string, double> variables = []; // this notation '[]' is the same as 'new Dictionary<string, double>()'
+
+        private abstract class Node
+        {
+        }
+
+        private class ConstantNode : Node
+        {
+            public double Value { get; set; }
+        }
+
+        private class VariableNode : Node
+        {
+            public string? Name { get; set; }
+        }
+
+        private class OperatorNode : Node
+        {
+            public OperatorNode(char c)
+            {
+                this.Operator = c;
+                this.Left = this.Right = null;
+            }
+
+            public char Operator { get; set; }
+
+            public Node? Left { get; set; }
+
+            public Node? Right { get; set; }
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="ExpressionTree"/> class.
         /// Build expression tree from given expression.
