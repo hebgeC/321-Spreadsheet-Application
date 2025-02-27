@@ -127,10 +127,10 @@ namespace SpreadSheetEngineTests
         [TestCase]
         public void TestEvaluate_div()
         {
-            string input = "8/4";
+            string input = "8/4/2";
             ExpressionTree tree = new ExpressionTree(input);
 
-            double expected = 2;
+            double expected = 1;
 
             double result = tree.Evaluate();
 
