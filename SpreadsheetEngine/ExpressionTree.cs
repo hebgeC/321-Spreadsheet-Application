@@ -26,45 +26,66 @@ namespace SpreadsheetEngine
         /// <param name="expression">expression to build tree from.</param>
         public ExpressionTree(string expression)
         {
-            //this.root = this.Construct(expression);
+            this.root = this.Construct(expression);
         }
 
         /// <summary>
         /// Parses given expression into expression tree.
         /// </summary>
         /// <returns>root node of expression tree.</returns>
-        //private Node Construct(string expression)
-        //{
-        //    char[] operators = { '+', '-', '*', '/' };
+        private Node Construct(string expression)
+        {
+            List<string> postfixExpression = new List<string>(this.ConvertToPostfix(expression));
+            string[] operators = { "+", "-", "*", "/" };
+            Stack<Node> stack = new Stack<Node>();
+            VariableNode tempVariableNode;
+            ConstantNode tempConstantNode;
+            OperatorNode tempOperatorNode;
+            bool isConstant;
 
-        //    char[] currentTerm = Array.Empty<char>();
+            // parse the list for variables
+            foreach (string term in postfixExpression)
+            {
+                isConstant = double.TryParse(term, out double number);
+                // if term isnt an operator and isnt a constant
+                if (!operators.Contains(term) && !isConstant)
+                {
+                    // remember, variables dont have values until set by the user
+                    this.variables.Add(term, 0);
 
-        //    foreach (char character in expression.ToCharArray())
-        //    {
-        //    //    // check to see if we've hit an operator
-        //    //    if (operators.Contains(character))
-        //    //    {
-        //    //        // found operator, create operator node
-        //    //        OperatorNode operatorNode = new OperatorNode(character);
+                    // create variable node
+                    tempVariableNode = new VariableNode(term);
+                    stack.Push(tempVariableNode);
+                }
 
-        //    //        if (this.root == null)
-        //    //        {
-        //    //            this.root = operatorNode;
-        //    //        }
-        //    //        else
-        //    //        {
+                // not an operator, and we know its not a variable if it reaches this point
+                else if (isConstant)
+                {
+                    tempConstantNode = new ConstantNode(number);
 
-        //    //        }
+                    stack.Push(tempConstantNode);
+                }
 
-        //    //    }
+                // its an operator
+                else
+                {
+                    tempOperatorNode = new OperatorNode(term);
 
-        //    //    currentTerm.Append(character); // collect the current term
+                    tempOperatorNode.Left = stack.Pop();
+                    tempOperatorNode.Right = stack.Pop();
 
-        //    //}
-        //    return Node temp = new Node();
-        //}
+                    stack.Push(tempOperatorNode);
+                }
+            }
 
+            return stack.Pop();
+        }
 
+        /// <summary>
+        /// Converts a given expression to postfix notation.
+        /// </summary>
+        /// <param name="expression">given infix expression.</param>
+        /// <returns>list of each expression term and operator in postfix order.</returns>
         private List<string> ConvertToPostfix(string expression)
         {
             char[] operators = { '+', '-', '*', '/' };
@@ -102,6 +123,10 @@ namespace SpreadsheetEngine
                         // now we can put the incoming operator on the stack
                         stack.Push(character);
                     }
+                    else
+                    {
+                        stack.Push(character);
+                    }
 
                     // add the current term to the resulting postfix expression
                     postfix.Add(currentTerm.ToString());
@@ -115,6 +140,7 @@ namespace SpreadsheetEngine
                 {
                     currentTerm.Append(character);
                 }
+
                 expression = expression.Remove(0, 1);
             }
 
@@ -132,6 +158,11 @@ namespace SpreadsheetEngine
             return postfix;
         }
 
+        /// <summary>
+        /// returns the priority level of a given operator.
+        /// </summary>
+        /// <param name="operator1">operator.</param>
+        /// <returns>priority level.</returns>
         private int PriorityLevel(char operator1)
         {
             if (operator1 == '+' || operator1 == '-')
@@ -147,7 +178,6 @@ namespace SpreadsheetEngine
                 return 0;
             }
         }
-
 
         /// <summary>
         /// Sets the specified variable within the ExpressionTree variables dictionary.
@@ -169,29 +199,39 @@ namespace SpreadsheetEngine
         }
 
 
-        private abstract class Node
+        protected internal abstract class Node
         {
         }
 
-        private class ConstantNode : Node
+        protected class ConstantNode : Node
         {
+            public ConstantNode(double value)
+            {
+                this.Value = value;
+            }
+
             public double Value { get; set; }
         }
 
-        private class VariableNode : Node
+        protected class VariableNode : Node
         {
+            public VariableNode(string name)
+            {
+                this.Name = name;
+            }
+
             public string? Name { get; set; }
         }
 
-        private class OperatorNode : Node
+        protected internal class OperatorNode : Node
         {
-            public OperatorNode(char c)
+            public OperatorNode(string c)
             {
                 this.Operator = c;
                 this.Left = this.Right = null;
             }
 
-            public char Operator { get; set; }
+            public string Operator { get; set; }
 
             public Node? Left { get; set; }
 

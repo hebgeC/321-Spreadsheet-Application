@@ -13,8 +13,8 @@ namespace SpreadSheetEngineTests
     /// </summary>
     public class SpreadsheetEngineTests
     {
-        private object _instance;
-        private MethodInfo _convertToPostfixMethod;
+        private object testPostfix_instance;
+        private MethodInfo convertToPostfixMethod;
 
         /// <summary>
         /// set up for tests.
@@ -22,17 +22,11 @@ namespace SpreadSheetEngineTests
         [SetUp]
         public void Setup()
         {
-            // Replace 'YourNamespace.YourClassName' with the actual class containing ConvertToPostfix
             Type classType = typeof(ExpressionTree);
 
-            // Parameters for the constructor (in this case, a single string)
             object[] constructorParameters = new object[] { "hello, this is arbitrary" };
-
-            // Create an instance of the class with the constructor parameters
-            _instance = Activator.CreateInstance(classType, constructorParameters);
-
-            // Get the private method ConvertToPostfix
-            _convertToPostfixMethod = classType.GetMethod("ConvertToPostfix", BindingFlags.NonPublic | BindingFlags.Instance);
+            testPostfix_instance = Activator.CreateInstance(classType, constructorParameters);
+            convertToPostfixMethod = classType.GetMethod("ConvertToPostfix", BindingFlags.NonPublic | BindingFlags.Instance);
         }
 
         /// <summary>
@@ -84,10 +78,10 @@ namespace SpreadSheetEngineTests
         [Test]
         public void TestConvertToPostfix_simple()
         {
-            string input = "AB+C";
-            List<string> expected = new List<string> { "AB", "C", "+" };
+            string input = "A+B+C";
+            List<string> expected = new List<string> { "A", "B", "C", "+", "+" };
 
-            List<string> result = (List<string>)_convertToPostfixMethod.Invoke(_instance, new object[] { input });
+            List<string> result = (List<string>)convertToPostfixMethod.Invoke(testPostfix_instance, new object[] { input });
 
             Assert.AreEqual(expected, result);
         }
