@@ -53,5 +53,17 @@ namespace SpreadSheetEngineTests
             Assert.Throws<ArgumentOutOfRangeException>(() => spreadsheet.GetCell(-5, 0));
             Assert.Throws<ArgumentOutOfRangeException>(() => spreadsheet.GetCell(0, -5));
         }
+
+        [Test]
+        public void TestSetVariable()
+        {
+            Assert.Fail();
+        }
+
+        [Test]
+        public void TestEvaluate()
+        {
+            Assert.Fail();
+        }
     }
 }
