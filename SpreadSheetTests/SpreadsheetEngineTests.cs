@@ -6,18 +6,33 @@
 namespace SpreadSheetEngineTests
 {
     using SpreadsheetEngine;
+    using System.Reflection;
 
     /// <summary>
     /// tests for spreadsheet engine.
     /// </summary>
     public class SpreadsheetEngineTests
     {
+        private object _instance;
+        private MethodInfo _convertToPostfixMethod;
+
         /// <summary>
         /// set up for tests.
         /// </summary>
         [SetUp]
         public void Setup()
         {
+            // Replace 'YourNamespace.YourClassName' with the actual class containing ConvertToPostfix
+            Type classType = typeof(ExpressionTree);
+
+            // Parameters for the constructor (in this case, a single string)
+            object[] constructorParameters = new object[] { "hello, this is arbitrary" };
+
+            // Create an instance of the class with the constructor parameters
+            _instance = Activator.CreateInstance(classType, constructorParameters);
+
+            // Get the private method ConvertToPostfix
+            _convertToPostfixMethod = classType.GetMethod("ConvertToPostfix", BindingFlags.NonPublic | BindingFlags.Instance);
         }
 
         /// <summary>
@@ -64,6 +79,17 @@ namespace SpreadSheetEngineTests
         public void TestEvaluate()
         {
             Assert.Fail();
+        }
+
+        [Test]
+        public void TestConvertToPostfix_simple()
+        {
+            string input = "AB+C";
+            List<string> expected = new List<string> { "AB", "C", "+" };
+
+            List<string> result = (List<string>)_convertToPostfixMethod.Invoke(_instance, new object[] { input });
+
+            Assert.AreEqual(expected, result);
         }
     }
 }

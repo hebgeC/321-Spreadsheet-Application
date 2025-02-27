@@ -17,6 +17,7 @@ namespace SpreadsheetEngine
     {
         private Dictionary<string, double> variables = []; // this notation '[]' is the same as 'new Dictionary<string, double>()'
 
+        private Node root;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ExpressionTree"/> class.
@@ -25,10 +26,49 @@ namespace SpreadsheetEngine
         /// <param name="expression">expression to build tree from.</param>
         public ExpressionTree(string expression)
         {
-            // construct the tree from the given expression
-            // 1. will need to parse string first
+            //this.root = this.Construct(expression);
+        }
+
+        /// <summary>
+        /// Parses given expression into expression tree.
+        /// </summary>
+        /// <returns>root node of expression tree.</returns>
+        //private Node Construct(string expression)
+        //{
+        //    char[] operators = { '+', '-', '*', '/' };
+
+        //    char[] currentTerm = Array.Empty<char>();
+
+        //    foreach (char character in expression.ToCharArray())
+        //    {
+        //    //    // check to see if we've hit an operator
+        //    //    if (operators.Contains(character))
+        //    //    {
+        //    //        // found operator, create operator node
+        //    //        OperatorNode operatorNode = new OperatorNode(character);
+
+        //    //        if (this.root == null)
+        //    //        {
+        //    //            this.root = operatorNode;
+        //    //        }
+        //    //        else
+        //    //        {
+
+        //    //        }
+
+        //    //    }
+
+        //    //    currentTerm.Append(character); // collect the current term
+
+        //    //}
+        //    return Node temp = new Node();
+        //}
+
+        private List<string> ConvertToPostfix(string expression)
+        {
             throw new NotImplementedException();
         }
+
 
         /// <summary>
         /// Sets the specified variable within the ExpressionTree variables dictionary.
@@ -37,6 +77,7 @@ namespace SpreadsheetEngine
         /// <param name="variableValue">variable value to set.</param>
         public void SetVariable(string variableName, double variableValue)
         {
+            this.variables[variableName] = variableValue;
         }
 
         /// <summary>
