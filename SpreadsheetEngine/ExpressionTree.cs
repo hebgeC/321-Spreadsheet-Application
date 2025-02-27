@@ -9,6 +9,7 @@ namespace SpreadsheetEngine
     using System.Linq;
     using System.Text;
     using System.Threading.Tasks;
+    using static SpreadsheetEngine.ExpressionTree;
 
     /// <summary>
     /// Constructs expression tree to evaluate given expression.
@@ -50,7 +51,7 @@ namespace SpreadsheetEngine
                 // if term isnt an operator and isnt a constant
                 if (!operators.Contains(term) && !isConstant)
                 {
-                    // remember, variables dont have values until set by the user
+                    // remember, variables = 0 until set by the user
                     this.variables.Add(term, 0);
 
                     // create variable node
@@ -192,12 +193,53 @@ namespace SpreadsheetEngine
         /// <summary>
         /// evaluates the expression to a double value.
         /// </summary>
-        /// <returns>evaluated value of expression.</returns>
+        /// <returns>evaluated value of expression tree.</returns>
         public double Evaluate()
         {
-            throw new NotImplementedException();
+            return this.Evaluate(this.root);
         }
 
+        /// <summary>
+        /// recursive function to evaluate tree.
+        /// </summary>
+        /// <param name="root">root node of evaluation tree.</param>
+        /// <returns>evaluated value of tree.</returns>
+        private double Evaluate(Node root)
+        {
+            // the node is a constant node
+            if (root is ConstantNode constantNode) // pattern matching! shoutout to those poor souls in 355 who had to learn Haskell.
+            {
+                return constantNode.Value;
+            }
+
+            // the node is a varaible node
+            if (root is VariableNode variableNode)
+            {
+                return this.variables[variableNode.Name];
+            }
+
+            // the node is an operator node
+            if (root is OperatorNode operatorNode)
+            {
+                // but which one?
+                switch (operatorNode.Operator)
+                {
+                    case "+":
+                        return this.Evaluate(operatorNode.Left) + this.Evaluate(operatorNode.Right);
+                    case "-":
+                        return this.Evaluate(operatorNode.Left) - this.Evaluate(operatorNode.Right);
+                    case "*":
+                        return this.Evaluate(operatorNode.Left) * this.Evaluate(operatorNode.Right);
+                    case "/":
+                        return this.Evaluate(operatorNode.Left) / this.Evaluate(operatorNode.Right);
+                    default: // if it is not any of the operators that we support, throw an exception:
+                        throw new NotSupportedException(
+                            "Operator " + operatorNode.Operator.ToString() + " not supported.");
+                }
+            }
+
+            throw new NotSupportedException();
+        }
 
         protected internal abstract class Node
         {
@@ -231,7 +273,7 @@ namespace SpreadsheetEngine
                 this.Left = this.Right = null;
             }
 
-            public string Operator { get; set; }
+            public string? Operator { get; set; }
 
             public Node? Left { get; set; }
 

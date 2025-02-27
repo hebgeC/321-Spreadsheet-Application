@@ -5,6 +5,7 @@
 // 11796917.
 namespace SpreadSheetEngineTests
 {
+    using NuGet.Frameworks;
     using SpreadsheetEngine;
     using System.Reflection;
 
@@ -72,7 +73,14 @@ namespace SpreadSheetEngineTests
         [Test]
         public void TestEvaluate()
         {
-            Assert.Fail();
+            string input = "1+1+1+1";
+            ExpressionTree tree = new ExpressionTree(input);
+
+            double expected = 4;
+
+            double result = tree.Evaluate();
+
+            Assert.AreEqual(expected, result);
         }
 
         [Test]
