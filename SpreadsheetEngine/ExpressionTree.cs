@@ -37,7 +37,14 @@ namespace SpreadsheetEngine
         /// <param name="variableValue">variable value to set.</param>
         public void SetVariable(string variableName, double variableValue)
         {
-            this.variables[variableName] = variableValue;
+            if (this.variables.ContainsKey(variableName))
+            {
+                this.variables[variableName] = variableValue;
+            }
+            else
+            {
+                throw new Exception("Variable doesnt exist");
+            }
         }
 
         /// <summary>

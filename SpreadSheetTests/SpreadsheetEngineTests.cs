@@ -65,7 +65,7 @@ namespace SpreadSheetEngineTests
         /// <summary>
         /// Tests SetVairable.
         /// </summary>
-        [Test]
+        [TestCase]
         public void TestSetVariable()
         {
             string input = "A";
@@ -78,6 +78,20 @@ namespace SpreadSheetEngineTests
             double result = tree.Evaluate();
 
             Assert.AreEqual(expected, result);
+        }
+
+        /// <summary>
+        /// tests Evaluate with division by Zero.
+        /// </summary>
+        [TestCase]
+        public void TestSetVariable_doesntExist()
+        {
+            string input = "A";
+            ExpressionTree tree = new ExpressionTree(input);
+
+            Exception exception = Assert.Throws<Exception>(() => tree.SetVariable("B", 3));
+
+            Assert.AreEqual("Variable doesnt exist", exception.Message);
         }
 
         /// <summary>
