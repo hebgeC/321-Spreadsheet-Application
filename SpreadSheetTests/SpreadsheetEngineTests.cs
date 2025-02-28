@@ -1,20 +1,18 @@
-// <copyright file="UnitTest1.cs" company="PlaceholderCompany">
+// <copyright file="SpreadsheetEngineTests.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-// Connor Chase.
-// 11796917.
 namespace SpreadSheetEngineTests
 {
+    using System.Reflection;
     using NuGet.Frameworks;
     using SpreadsheetEngine;
-    using System.Reflection;
 
     /// <summary>
     /// tests for spreadsheet engine.
     /// </summary>
     public class SpreadsheetEngineTests
     {
-        private object testPostfix_instance;
+        private object testPostfixinstance;
         private MethodInfo convertToPostfixMethod;
 
         /// <summary>
@@ -26,8 +24,8 @@ namespace SpreadSheetEngineTests
             Type classType = typeof(ExpressionTree);
 
             object[] constructorParameters = new object[] { "hello, this is arbitrary" };
-            testPostfix_instance = Activator.CreateInstance(classType, constructorParameters);
-            convertToPostfixMethod = classType.GetMethod("ConvertToPostfix", BindingFlags.NonPublic | BindingFlags.Instance);
+            this.testPostfixinstance = Activator.CreateInstance(classType, constructorParameters);
+            this.convertToPostfixMethod = classType.GetMethod("ConvertToPostfix", BindingFlags.NonPublic | BindingFlags.Instance);
         }
 
         /// <summary>
@@ -70,7 +68,16 @@ namespace SpreadSheetEngineTests
         [Test]
         public void TestSetVariable()
         {
-            Assert.Fail();
+            string input = "A";
+            ExpressionTree tree = new ExpressionTree(input);
+
+            double expected = 3;
+
+            tree.SetVariable("A", expected);
+
+            double result = tree.Evaluate();
+
+            Assert.AreEqual(expected, result);
         }
 
         /// <summary>
@@ -160,7 +167,7 @@ namespace SpreadSheetEngineTests
             string input = "A1+B+C";
             List<string> expected = new List<string> { "A1", "B", "+", "C", "+" };
 
-            List<string> result = (List<string>)convertToPostfixMethod.Invoke(testPostfix_instance, new object[] { input });
+            List<string> result = (List<string>)this.convertToPostfixMethod.Invoke(this.testPostfixinstance, new object[] { input });
 
             Assert.AreEqual(expected, result);
         }

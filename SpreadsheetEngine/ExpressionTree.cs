@@ -31,6 +31,25 @@ namespace SpreadsheetEngine
         }
 
         /// <summary>
+        /// Sets the specified variable within the ExpressionTree variables dictionary.
+        /// </summary>
+        /// <param name="variableName">variable name to set.</param>
+        /// <param name="variableValue">variable value to set.</param>
+        public void SetVariable(string variableName, double variableValue)
+        {
+            this.variables[variableName] = variableValue;
+        }
+
+        /// <summary>
+        /// evaluates the expression to a double value.
+        /// </summary>
+        /// <returns>evaluated value of expression tree.</returns>
+        public double Evaluate()
+        {
+            return this.Evaluate(this.root);
+        }
+
+        /// <summary>
         /// Parses given expression into expression tree.
         /// </summary>
         /// <returns>root node of expression tree.</returns>
@@ -48,6 +67,7 @@ namespace SpreadsheetEngine
             foreach (string term in postfixExpression)
             {
                 isConstant = double.TryParse(term, out double number);
+
                 // if term isnt an operator and isnt a constant
                 if (!operators.Contains(term) && !isConstant)
                 {
@@ -133,7 +153,6 @@ namespace SpreadsheetEngine
             return postfixExpression;
         }
 
-
         /// <summary>
         /// returns the priority level of a given operator.
         /// </summary>
@@ -153,25 +172,6 @@ namespace SpreadsheetEngine
             {
                 return 0;
             }
-        }
-
-        /// <summary>
-        /// Sets the specified variable within the ExpressionTree variables dictionary.
-        /// </summary>
-        /// <param name="variableName">variable name to set.</param>
-        /// <param name="variableValue">variable value to set.</param>
-        public void SetVariable(string variableName, double variableValue)
-        {
-            this.variables[variableName] = variableValue;
-        }
-
-        /// <summary>
-        /// evaluates the expression to a double value.
-        /// </summary>
-        /// <returns>evaluated value of expression tree.</returns>
-        public double Evaluate()
-        {
-            return this.Evaluate(this.root);
         }
 
         /// <summary>
@@ -202,7 +202,7 @@ namespace SpreadsheetEngine
                     case "+":
                         return this.Evaluate(operatorNode.Left) + this.Evaluate(operatorNode.Right);
                     case "-":
-                        return (this.Evaluate(operatorNode.Right) - this.Evaluate(operatorNode.Left));
+                        return this.Evaluate(operatorNode.Right) - this.Evaluate(operatorNode.Left);
                     case "*":
                         return this.Evaluate(operatorNode.Left) * this.Evaluate(operatorNode.Right);
                     case "/":
@@ -222,42 +222,81 @@ namespace SpreadsheetEngine
             throw new NotSupportedException();
         }
 
+        /// <summary>
+        /// Base class for any Node.
+        /// </summary>
         protected internal abstract class Node
         {
         }
 
+        /// <summary>
+        /// Node containing a constant value.
+        /// </summary>
         protected class ConstantNode : Node
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="ConstantNode"/> class.
+            /// </summary>
+            /// <param name="value">value.</param>
             public ConstantNode(double value)
             {
                 this.Value = value;
             }
 
+            /// <summary>
+            /// Gets or sets value of the node.
+            /// </summary>
             public double Value { get; set; }
         }
 
+        /// <summary>
+        /// Node containing variable.
+        /// </summary>
         protected class VariableNode : Node
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="VariableNode"/> class.
+            /// </summary>
+            /// <param name="name">name.</param>
             public VariableNode(string name)
             {
                 this.Name = name;
             }
 
+            /// <summary>
+            /// Gets or sets the variable name.
+            /// </summary>
             public string? Name { get; set; }
         }
 
-        protected internal class OperatorNode : Node
+        /// <summary>
+        /// Node containing operator and child nodes.
+        /// </summary>
+        protected class OperatorNode : Node
         {
-            public OperatorNode(string c)
+            /// <summary>
+            /// Initializes a new instance of the <see cref="OperatorNode"/> class.
+            /// </summary>
+            /// <param name="op">operator.</param>
+            public OperatorNode(string op)
             {
-                this.Operator = c;
+                this.Operator = op;
                 this.Left = this.Right = null;
             }
 
+            /// <summary>
+            /// Gets or sets the stored operator.
+            /// </summary>
             public string? Operator { get; set; }
 
+            /// <summary>
+            /// Gets or sets left child.
+            /// </summary>
             public Node? Left { get; set; }
 
+            /// <summary>
+            /// Gets or sets right child.
+            /// </summary>
             public Node? Right { get; set; }
         }
     }
