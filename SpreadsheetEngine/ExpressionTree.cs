@@ -139,6 +139,8 @@ namespace SpreadsheetEngine
             int asciiValue;
             StringBuilder currentTerm = new StringBuilder();
             List<Node> result = new List<Node>();
+            Node operatorNode;
+            Node currentOperand;
 
             foreach (char character in expression)
             {
@@ -151,28 +153,33 @@ namespace SpreadsheetEngine
                     // character was not a upper/ lowercase letter, and it was not a digit.
                     // so it is an operator
 
-                    // TODO create operator node using factory method.
+                    // create operator node using factory method.
+                    operatorNode = NodeFactory.CreateNode(character.ToString());
 
                     // first add the current term to the result. this is the term that was collected before this operator was encountered
                     // create node for term (could be const or variable)
-                    // result.Add(currentTermNode);
+                    currentOperand = NodeFactory.CreateNode(currentTerm.ToString());
+
+                    result.Add(currentOperand);
 
                     // need to add the operatorNode to the list now
-                    // result.Add(operatorNode);
+                    result.Add(operatorNode);
 
                     // clear the current term. the next term will start after the operator that was just encountered
-                    // currentTerm.Clear();
+                    currentTerm.Clear();
                 }
                 else
                 {
                     // no operator was encountered. build the current term with the incoming character
-                    // currentTerm.Append(character);
+                    currentTerm.Append(character);
                 }
             }
 
             // we have gone through the entire expression.
             // create node for current term and add to result
-            // result.Add(currentTermNode): - something like this.
+            currentOperand = NodeFactory.CreateNode(currentTerm.ToString());
+
+            result.Add(currentOperand);
 
             return result;
         }
