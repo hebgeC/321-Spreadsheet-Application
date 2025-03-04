@@ -63,7 +63,6 @@ namespace SpreadsheetEngine
         private Node Construct(string expression)
         {
             List<string> postfixExpression = new List<string>(this.ConvertToPostfix(expression));
-            string[] operators = { "+", "-", "*", "/" };
             Stack<Node> stack = new Stack<Node>();
             VariableNode tempVariableNode;
             ConstantNode tempConstantNode;
@@ -73,37 +72,7 @@ namespace SpreadsheetEngine
             // parse the list for variables
             foreach (string term in postfixExpression)
             {
-                isConstant = double.TryParse(term, out double number);
-
-                // if term isnt an operator and isnt a constant
-                if (!operators.Contains(term) && !isConstant)
-                {
-                    // remember, variables = 0 until set by the user
-                    this.variables.Add(term, 0);
-
-                    // create variable node
-                    tempVariableNode = new VariableNode(term);
-                    stack.Push(tempVariableNode);
-                }
-
-                // not an operator, and we know its not a variable if it reaches this point
-                else if (isConstant)
-                {
-                    tempConstantNode = new ConstantNode(number);
-
-                    stack.Push(tempConstantNode);
-                }
-
-                // its an operator
-                else
-                {
-                    tempOperatorNode = new OperatorNode(term);
-
-                    tempOperatorNode.Left = stack.Pop();
-                    tempOperatorNode.Right = stack.Pop();
-
-                    stack.Push(tempOperatorNode);
-                }
+           
             }
 
             return stack.Pop();
@@ -164,12 +133,12 @@ namespace SpreadsheetEngine
             return postfixExpression;
         }
 
+
         private List<Node> ToList(string expression)
         {
             int asciiValue;
             StringBuilder currentTerm = new StringBuilder();
             List<Node> result = new List<Node>();
-
 
             foreach (char character in expression)
             {
