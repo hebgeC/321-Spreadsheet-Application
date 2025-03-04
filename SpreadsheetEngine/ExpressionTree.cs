@@ -116,14 +116,18 @@ namespace SpreadsheetEngine
         /// <returns>list of each expression term and operator in postfix order.</returns>
         private List<string> ConvertToPostfix(string expression)
         {
-            char[] operators = { '+', '-', '*', '/' };
+            //char[] operators = { '+', '-', '*', '/' };
+
             Stack<char> stack = new Stack<char>();
             StringBuilder currentTerm = new StringBuilder();
             List<string> postfixExpression = new List<string>();
 
             foreach (char character in expression)
             {
-                if (operators.Contains(character))
+                // need to check if its an operator using ascii values. that way we dont need to add more hard coded operators in the future.
+                int asciiValue = (int)character;
+
+                if ((asciiValue < 48 || asciiValue > 57) && (asciiValue < 65 || asciiValue > 90) && (asciiValue < 97 || asciiValue > 122))
                 {
                     // add the current term to the resulting postfixExpression expresssion.
                     if (currentTerm.Length > 0)
@@ -159,6 +163,51 @@ namespace SpreadsheetEngine
 
             return postfixExpression;
         }
+
+        private List<Node> ToList(string expression)
+        {
+            int asciiValue;
+            StringBuilder currentTerm = new StringBuilder();
+            List<Node> result = new List<Node>();
+
+
+            foreach (char character in expression)
+            {
+                asciiValue = (int)character;
+
+                // need to check if its an operator using ascii values. that way we dont need to add more hard coded operators in the future.
+                // checking of the character is a letter or number
+                if ((asciiValue < 48 || asciiValue > 57) && (asciiValue < 65 || asciiValue > 90) && (asciiValue < 97 || asciiValue > 122))
+                {
+                    // character was not a upper/ lowercase letter, and it was not a digit.
+                    // so it is an operator
+
+                    // TODO create operator node using factory method.
+
+                    // first add the current term to the result. this is the term that was collected before this operator was encountered
+                    // create node for term (could be const or variable)
+                    // result.Add(currentTermNode);
+
+                    // need to add the operatorNode to the list now
+                    // result.Add(operatorNode);
+
+                    // clear the current term. the next term will start after the operator that was just encountered
+                    // currentTerm.Clear();
+                }
+                else
+                {
+                    // no operator was encountered. build the current term with the incoming character
+                    // currentTerm.Append(character);
+                }
+            }
+
+            // we have gone through the entire expression.
+            // create node for current term and add to result
+            // result.Add(currentTermNode): - something like this.
+
+            return result;
+        }
+
 
         /// <summary>
         /// returns the priority level of a given operator.
