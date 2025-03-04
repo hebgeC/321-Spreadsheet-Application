@@ -45,7 +45,7 @@
                 // FOR THE FUTURE - create operator node with factory here. very easy change.
 
                 // return new operator node
-                return new OperatorNode (term);
+                return OperatorNodeFactory.CreateNode(term);
             }
         }
     }
