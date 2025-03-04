@@ -83,55 +83,76 @@ namespace SpreadsheetEngine
         /// </summary>
         /// <param name="expression">given infix expression.</param>
         /// <returns>list of each expression term and operator in postfix order.</returns>
-        private List<string> ConvertToPostfix(string expression)
+        private List<Node> ConvertToPostfix(List<Node> expression)
         {
-            //char[] operators = { '+', '-', '*', '/' };
+            Stack<OperatorNode> stack = new Stack<OperatorNode>();
+            List<Node> postfixExpression = new List<Node>();
 
-            Stack<char> stack = new Stack<char>();
-            StringBuilder currentTerm = new StringBuilder();
-            List<string> postfixExpression = new List<string>();
-
-            foreach (char character in expression)
+            foreach (Node item in expression)
             {
-                // need to check if its an operator using ascii values. that way we dont need to add more hard coded operators in the future.
-                int asciiValue = (int)character;
+                // operator on every odd item (zero based indexing)
 
-                if ((asciiValue < 48 || asciiValue > 57) && (asciiValue < 65 || asciiValue > 90) && (asciiValue < 97 || asciiValue > 122))
+                if (item is OperatorNode)
                 {
-                    // add the current term to the resulting postfixExpression expresssion.
-                    if (currentTerm.Length > 0)
+                    OperatorNode temp = item as OperatorNode;
+                    while (stack.Count > 0 && stack.Peek().Priority >= temp.Priority)
                     {
-                        postfixExpression.Add(currentTerm.ToString());
-                        currentTerm.Clear();
+                        postfixExpression.Add(stack.Pop());
                     }
 
-                    // pop operators from the stack if the incoming operator has a lower priority than the operator on top of the stack
-                    while (stack.Count > 0 && this.PriorityLevel(stack.Peek()) >= this.PriorityLevel(character))
-                    {
-                        postfixExpression.Add(stack.Pop().ToString());
-                    }
-
-                    // push the incoming operator onto the stack
-                    stack.Push(character);
+                    stack.Push(temp);
                 }
                 else
                 {
-                    // build the current term with the incoming character. if we make it here, we know it isnt an operator
-                    currentTerm.Append(character);
+                    postfixExpression.Add(item);
                 }
             }
 
-            // at this point weve gone through every character in the expression, so we add the current term to the resulting postfixExpression expression
-            postfixExpression.Add(currentTerm.ToString());
-
-            // add any remaining operators from the stack
             while (stack.Count > 0)
             {
-                postfixExpression.Add(stack.Pop().ToString());
+                postfixExpression.Add(stack.Pop());
             }
 
             return postfixExpression;
         }
+
+            //if ((asciiValue < 48 || asciiValue > 57) && (asciiValue < 65 || asciiValue > 90) && (asciiValue < 97 || asciiValue > 122))
+            //    {
+            //        // add the current term to the resulting postfixExpression expresssion.
+            //        if (currentTerm.Length > 0)
+            //        {
+            //            postfixExpression.Add(currentTerm.ToString());
+            //            currentTerm.Clear();
+            //        }
+
+            //        // pop operators from the stack if the incoming operator has a lower priority than the operator on top of the stack
+            //        while (stack.Count > 0 && this.PriorityLevel(stack.Peek()) >= this.PriorityLevel(character))
+            //        {
+            //            postfixExpression.Add(stack.Pop().ToString());
+            //        }
+
+            //        // push the incoming operator onto the stack
+            //        stack.Push(character);
+            //    }
+            //    else
+            //    {
+            //        // build the current term with the incoming character. if we make it here, we know it isnt an operator
+            //        currentTerm.Append(character);
+            //    }
+            //}
+
+            //// at this point weve gone through every character in the expression, so we add the current term to the resulting postfixExpression expression
+            //postfixExpression.Add(currentTerm.ToString());
+
+            //// add any remaining operators from the stack
+            //while (stack.Count > 0)
+            //{
+            //    postfixExpression.Add(stack.Pop().ToString());
+            //}
+
+            //return postfixExpression;
+
+        
 
 
         private List<Node> ToList(string expression)
@@ -184,27 +205,26 @@ namespace SpreadsheetEngine
             return result;
         }
 
-
-        /// <summary>
-        /// returns the priority level of a given operator.
-        /// </summary>
-        /// <param name="operator1">operator.</param>
-        /// <returns>priority level.</returns>
-        private int PriorityLevel(char operator1)
-        {
-            if (operator1 == '+' || operator1 == '-')
-            {
-                return 1;
-            }
-            else if (operator1 == '*' || operator1 == '/')
-            {
-                return 2;
-            }
-            else
-            {
-                return 0;
-            }
-        }
+        ///// <summary>
+        ///// returns the priority level of a given operator.
+        ///// </summary>
+        ///// <param name="operator1">operator.</param>
+        ///// <returns>priority level.</returns>
+        //private int PriorityLevel(char operator1)
+        //{
+        //    if (operator1 == '+' || operator1 == '-')
+        //    {
+        //        return 1;
+        //    }
+        //    else if (operator1 == '*' || operator1 == '/')
+        //    {
+        //        return 2;
+        //    }
+        //    else
+        //    {
+        //        return 0;
+        //    }
+        //}
 
         /// <summary>
         /// recursive function to evaluate tree.
