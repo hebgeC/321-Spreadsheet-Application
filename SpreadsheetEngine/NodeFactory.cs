@@ -13,7 +13,6 @@
     /// </summary>
     internal class NodeFactory
     {
-
         /// <summary>
         /// Creates a node of a specific type.
         /// </summary>
@@ -21,7 +20,7 @@
         /// <returns>node of specific type.</returns>
         public static Node CreateNode(string term)
         {
-            string[] operators = { "+", "-", "*", "/" };
+            string[] operators = { "+", "-", "*", "/", "(", ")" };
 
             bool isConstant = double.TryParse(term, out double number);
 
@@ -46,6 +45,5 @@
                 return OperatorNodeFactory.CreateNode(term);
             }
         }
-
     }
 }

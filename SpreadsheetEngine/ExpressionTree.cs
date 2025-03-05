@@ -85,8 +85,11 @@ namespace SpreadsheetEngine
                 {
                     OperatorNode tempOp = item as OperatorNode;
 
-                    tempOp.Left = stack.Pop();
-                    tempOp.Right = stack.Pop();
+                    Node rightOperand = stack.Pop();
+                    Node leftOperand = stack.Pop();
+
+                    tempOp.Left = leftOperand;
+                    tempOp.Right = rightOperand;
 
                     stack.Push(tempOp);
                 }
@@ -107,19 +110,37 @@ namespace SpreadsheetEngine
 
             foreach (Node item in expression)
             {
-                if (item is OperatorNode)
-                {
-                    OperatorNode temp = item as OperatorNode;
-                    while (stack.Count > 0 && stack.Peek().Priority >= temp.Priority)
-                    {
-                        postfixExpression.Add(stack.Pop());
-                    }
-
-                    stack.Push(temp);
-                }
-                else
+                if (item is VariableNode || item is ConstantNode)
                 {
                     postfixExpression.Add(item);
+                }
+                else if (item is OperatorNode temp)
+                {
+                    if (temp.Operator == '(')
+                    {
+                        stack.Push(temp);
+                    }
+                    else if (temp.Operator == ')')
+                    {
+                        while (stack.Count > 0 && stack.Peek().Operator != '(')
+                        {
+                            postfixExpression.Add(stack.Pop());
+                        }
+
+                        if (stack.Count > 0 && stack.Peek().Operator == '(')
+                        {
+                            stack.Pop();
+                        }
+                    }
+                    else
+                    {
+                        while (stack.Count > 0 && stack.Peek().Priority >= temp.Priority)
+                        {
+                            postfixExpression.Add(stack.Pop());
+                        }
+
+                        stack.Push(temp);
+                    }
                 }
             }
 
@@ -155,7 +176,11 @@ namespace SpreadsheetEngine
                     operatorNode = NodeFactory.CreateNode(character.ToString());
                     currentOperand = NodeFactory.CreateNode(currentTerm.ToString());
 
-                    result.Add(currentOperand);
+                    if (currentTerm.Length != 0)
+                    {
+                        result.Add(currentOperand);
+                    }
+
                     result.Add(operatorNode);
 
                     currentTerm.Clear();
@@ -169,9 +194,12 @@ namespace SpreadsheetEngine
 
             // we have gone through the entire expression.
             // create node for current term and add to result
-            currentOperand = NodeFactory.CreateNode(currentTerm.ToString());
+            if (currentTerm.Length != 0)
+            {
+                currentOperand = NodeFactory.CreateNode(currentTerm.ToString());
 
-            result.Add(currentOperand);
+                result.Add(currentOperand);
+            }
 
             return result;
         }
@@ -204,16 +232,16 @@ namespace SpreadsheetEngine
                     case '+':
                         return this.Evaluate(operatorNode.Left) + this.Evaluate(operatorNode.Right);
                     case '-':
-                        return this.Evaluate(operatorNode.Right) - this.Evaluate(operatorNode.Left);
+                        return this.Evaluate(operatorNode.Left) - this.Evaluate(operatorNode.Right);
                     case '*':
                         return this.Evaluate(operatorNode.Left) * this.Evaluate(operatorNode.Right);
                     case '/':
-                        if (this.Evaluate(operatorNode.Left) == 0)
+                        if (this.Evaluate(operatorNode.Right) == 0)
                         {
                             throw new Exception("Cant divide by Zero");
                         }
 
-                        return this.Evaluate(operatorNode.Right) / this.Evaluate(operatorNode.Left);
+                        return this.Evaluate(operatorNode.Left) / this.Evaluate(operatorNode.Right);
 
                     default: // if it is not any of the operators that we support, throw an exception:
                         throw new NotSupportedException(
