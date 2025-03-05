@@ -11,19 +11,28 @@ namespace SpreadsheetEngine
     using System.Text;
     using System.Threading.Tasks;
 
+    /// <summary>
+    /// class for '+' node.
+    /// </summary>
     internal class AdditionOperatorNode : OperatorNode
     {
         private char @operator = '+';
         private int priority = 1;
 
+        /// <summary>
+        /// Gets operaotr.
+        /// </summary>
         public override char Operator
         {
-            get { return @operator; }
+            get { return this.@operator; }
         }
 
-        public int Priority
+        /// <summary>
+        /// Gets Priority.
+        /// </summary>
+        public override int Priority
         {
-            get { return priority; }
+            get { return this.priority; }
         }
     }
 }

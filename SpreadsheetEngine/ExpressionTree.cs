@@ -102,8 +102,6 @@ namespace SpreadsheetEngine
         /// <returns>list of each expression term and operator in postfix order.</returns>
         private List<Node> ConvertToPostfix(List<Node> expression)
         {
-            // TODO parenthesis support
-
             Stack<OperatorNode> stack = new Stack<OperatorNode>();
             List<Node> postfixExpression = new List<Node>();
 
@@ -133,45 +131,11 @@ namespace SpreadsheetEngine
             return postfixExpression;
         }
 
-            //if ((asciiValue < 48 || asciiValue > 57) && (asciiValue < 65 || asciiValue > 90) && (asciiValue < 97 || asciiValue > 122))
-            //    {
-            //        // add the current term to the resulting postfixExpression expresssion.
-            //        if (currentTerm.Length > 0)
-            //        {
-            //            postfixExpression.Add(currentTerm.ToString());
-            //            currentTerm.Clear();
-            //        }
-
-            //        // pop operators from the stack if the incoming operator has a lower priority than the operator on top of the stack
-            //        while (stack.Count > 0 && this.PriorityLevel(stack.Peek()) >= this.PriorityLevel(character))
-            //        {
-            //            postfixExpression.Add(stack.Pop().ToString());
-            //        }
-
-            //        // push the incoming operator onto the stack
-            //        stack.Push(character);
-            //    }
-            //    else
-            //    {
-            //        // build the current term with the incoming character. if we make it here, we know it isnt an operator
-            //        currentTerm.Append(character);
-            //    }
-            //}
-
-            //// at this point weve gone through every character in the expression, so we add the current term to the resulting postfixExpression expression
-            //postfixExpression.Add(currentTerm.ToString());
-
-            //// add any remaining operators from the stack
-            //while (stack.Count > 0)
-            //{
-            //    postfixExpression.Add(stack.Pop().ToString());
-            //}
-
-            //return postfixExpression;
-
-        
-
-
+        /// <summary>
+        /// Converts the given expression to a list of nodes. maintains the infix notation.
+        /// </summary>
+        /// <param name="expression">given expression.</param>
+        /// <returns>expression as List of nodes.</Node></returns>
         private List<Node> ToList(string expression)
         {
             int asciiValue;
@@ -188,22 +152,12 @@ namespace SpreadsheetEngine
                 // checking of the character is a letter or number
                 if ((asciiValue < 48 || asciiValue > 57) && (asciiValue < 65 || asciiValue > 90) && (asciiValue < 97 || asciiValue > 122))
                 {
-                    // character was not a upper/ lowercase letter, and it was not a digit.
-                    // so it is an operator
-
-                    // create operator node using factory method.
                     operatorNode = NodeFactory.CreateNode(character.ToString());
-
-                    // first add the current term to the result. this is the term that was collected before this operator was encountered
-                    // create node for term (could be const or variable)
                     currentOperand = NodeFactory.CreateNode(currentTerm.ToString());
 
                     result.Add(currentOperand);
-
-                    // need to add the operatorNode to the list now
                     result.Add(operatorNode);
 
-                    // clear the current term. the next term will start after the operator that was just encountered
                     currentTerm.Clear();
                 }
                 else
@@ -221,27 +175,6 @@ namespace SpreadsheetEngine
 
             return result;
         }
-
-        ///// <summary>
-        ///// returns the priority level of a given operator.
-        ///// </summary>
-        ///// <param name="operator1">operator.</param>
-        ///// <returns>priority level.</returns>
-        //private int PriorityLevel(char operator1)
-        //{
-        //    if (operator1 == '+' || operator1 == '-')
-        //    {
-        //        return 1;
-        //    }
-        //    else if (operator1 == '*' || operator1 == '/')
-        //    {
-        //        return 2;
-        //    }
-        //    else
-        //    {
-        //        return 0;
-        //    }
-        //}
 
         /// <summary>
         /// recursive function to evaluate tree.

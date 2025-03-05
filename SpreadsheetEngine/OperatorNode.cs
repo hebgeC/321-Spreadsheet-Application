@@ -12,6 +12,22 @@
     internal abstract class OperatorNode : Node
     {
         /// <summary>
+        /// Gets Priority.
+        /// </summary>
+        public abstract int Priority
+        {
+            get;
+        }
+
+        /// <summary>
+        /// Gets Operator.
+        /// </summary>
+        public abstract char Operator
+        {
+            get;
+        }
+
+        /// <summary>
         /// Gets or sets left child.
         /// </summary>
         internal Node? Left { get; set; }
@@ -20,15 +36,5 @@
         /// Gets or sets right child.
         /// </summary>
         internal Node? Right { get; set; }
-
-        public int Priority
-        {
-            get;
-        }
-
-        public abstract char Operator
-        {
-            get;
-        }
     }
 }
