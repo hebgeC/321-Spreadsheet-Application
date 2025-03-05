@@ -10,15 +10,15 @@ namespace SpreadsheetEngine
 
     internal class DivOperatorNode : OperatorNode
     {
-        private static char @operator = '/';
-        private static int priority = 2;
+        private char @operator = '/';
+        private int priority = 2;
 
-        public static char Operator
+        public override char Operator
         {
             get { return @operator; }
         }
 
-        public static int Priority
+        public int Priority
         {
             get { return priority; }
         }

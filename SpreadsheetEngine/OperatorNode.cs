@@ -9,10 +9,8 @@
     /// <summary>
     /// Node containing operator and child nodes.
     /// </summary>
-    internal class OperatorNode : Node
+    internal abstract class OperatorNode : Node
     {
-        private int priority;
-
         /// <summary>
         /// Gets or sets left child.
         /// </summary>
@@ -23,9 +21,14 @@
         /// </summary>
         internal Node? Right { get; set; }
 
-        public int Priority 
+        public int Priority
         {
-            get { return this.priority; }
+            get;
+        }
+
+        public abstract char Operator
+        {
+            get;
         }
     }
 }

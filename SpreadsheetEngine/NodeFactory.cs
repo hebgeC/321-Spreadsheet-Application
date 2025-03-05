@@ -48,5 +48,6 @@
                 return OperatorNodeFactory.CreateNode(term);
             }
         }
+
     }
 }

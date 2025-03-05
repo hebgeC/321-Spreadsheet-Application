@@ -174,7 +174,6 @@ namespace SpreadsheetEngine
 
         private List<Node> ToList(string expression)
         {
-            // TODO create constnode with value
             int asciiValue;
             StringBuilder currentTerm = new StringBuilder();
             List<Node> result = new List<Node>();
@@ -269,13 +268,13 @@ namespace SpreadsheetEngine
                 // but which one?
                 switch (operatorNode.Operator)
                 {
-                    case "+":
+                    case '+':
                         return this.Evaluate(operatorNode.Left) + this.Evaluate(operatorNode.Right);
-                    case "-":
+                    case '-':
                         return this.Evaluate(operatorNode.Right) - this.Evaluate(operatorNode.Left);
-                    case "*":
+                    case '*':
                         return this.Evaluate(operatorNode.Left) * this.Evaluate(operatorNode.Right);
-                    case "/":
+                    case '/':
                         if (this.Evaluate(operatorNode.Left) == 0)
                         {
                             throw new Exception("Cant divide by Zero");

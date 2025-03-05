@@ -23,7 +23,7 @@ namespace SpreadSheetEngineTests
         {
             Type classType = typeof(ExpressionTree);
 
-            object[] constructorParameters = new object[] { "hello, this is arbitrary" };
+            object[] constructorParameters = new object[] { "1+1" };
             this.testPostfixinstance = Activator.CreateInstance(classType, constructorParameters);
             this.convertToPostfixMethod = classType.GetMethod("ConvertToPostfix", BindingFlags.NonPublic | BindingFlags.Instance);
         }

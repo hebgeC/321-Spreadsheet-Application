@@ -9,15 +9,15 @@ namespace SpreadsheetEngine
 
     internal class SubtractionOperatorNode : OperatorNode
     {
-        private static char @operator = '-';
-        private static int priority = 1;
+        private char @operator = '-';
+        private int priority = 1;
 
-        public static char Operator
+        public override char Operator
         {
             get { return @operator; }
         }
 
-        public static int Priority
+        public int Priority
         {
             get { return priority; }
         }
