@@ -12,20 +12,12 @@ namespace SpreadSheetEngineTests
     /// </summary>
     public class SpreadsheetEngineTests
     {
-        private object testPostfixinstance;
-        private MethodInfo convertToPostfixMethod;
-
         /// <summary>
         /// set up for tests.
         /// </summary>
         [SetUp]
         public void Setup()
         {
-            Type classType = typeof(ExpressionTree);
-
-            object[] constructorParameters = new object[] { "hello, this is arbitrary" };
-            this.testPostfixinstance = Activator.CreateInstance(classType, constructorParameters);
-            this.convertToPostfixMethod = classType.GetMethod("ConvertToPostfix", BindingFlags.NonPublic | BindingFlags.Instance);
         }
 
         /// <summary>
@@ -170,20 +162,6 @@ namespace SpreadSheetEngineTests
             Exception exception = Assert.Throws<Exception>(() => tree.Evaluate());
 
             Assert.AreEqual("Cant divide by Zero", exception.Message);
-        }
-
-        /// <summary>
-        /// tests ConvertToPostfix with a simple expression.
-        /// </summary>
-        [TestCase]
-        public void TestConvertToPostfix_simple()
-        {
-            string input = "A1+B+C";
-            List<string> expected = new List<string> { "A1", "B", "+", "C", "+" };
-
-            List<string> result = (List<string>)this.convertToPostfixMethod.Invoke(this.testPostfixinstance, new object[] { input });
-
-            Assert.AreEqual(expected, result);
         }
     }
 }

@@ -9,22 +9,23 @@
     /// <summary>
     /// Node containing operator and child nodes.
     /// </summary>
-    internal class OperatorNode : Node
+    internal abstract class OperatorNode : Node
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="OperatorNode"/> class.
+        /// Gets Priority.
         /// </summary>
-        /// <param name="op">operator.</param>
-        public OperatorNode(string op)
+        public abstract int Priority
         {
-            this.Operator = op;
-            this.Left = this.Right = null;
+            get;
         }
 
         /// <summary>
-        /// Gets or sets the stored operator.
+        /// Gets Operator.
         /// </summary>
-        public string? Operator { get; set; }
+        public abstract char Operator
+        {
+            get;
+        }
 
         /// <summary>
         /// Gets or sets left child.

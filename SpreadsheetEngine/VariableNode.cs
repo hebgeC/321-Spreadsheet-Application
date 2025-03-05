@@ -24,5 +24,15 @@
         /// Gets or sets the variable name.
         /// </summary>
         public string? Name { get; set; }
+
+        /// <summary>
+        /// Evaluates node.
+        /// </summary>
+        /// <param name="variables">variables incase evaluation must reference variables in the expression.</param>
+        /// <returns>value of node at a point in the tree.</returns>
+        public override double Evaluate(Dictionary<string, double> variables)
+        {
+            return variables[this.Name];
+        }
     }
 }
