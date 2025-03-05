@@ -29,5 +29,23 @@
         {
             get { return this.priority; }
         }
+
+        /// <summary>
+        /// Evaluates node.
+        /// </summary>
+        /// <param name="variables">variables incase evaluation must reference variables in the expression.</param>
+        /// <returns>value of node at a point in the tree.</returns>
+        public override double Evaluate(Dictionary<string, double> variables)
+        {
+            double denominator = this.Right.Evaluate(variables);
+            if (denominator == 0)
+            {
+                throw new Exception("Cant divide by Zero");
+            }
+            else
+            {
+                return this.Left.Evaluate(variables) / denominator;
+            }
+        }
     }
 }

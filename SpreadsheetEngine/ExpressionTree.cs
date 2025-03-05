@@ -53,7 +53,7 @@ namespace SpreadsheetEngine
         /// <returns>evaluated value of expression tree.</returns>
         public double Evaluate()
         {
-            return this.Evaluate(this.root);
+            return this.root.Evaluate(this.variables);
         }
 
         /// <summary>
@@ -202,54 +202,6 @@ namespace SpreadsheetEngine
             }
 
             return result;
-        }
-
-        /// <summary>
-        /// recursive function to evaluate tree.
-        /// </summary>
-        /// <param name="root">root node of evaluation tree.</param>
-        /// <returns>evaluated value of tree.</returns>
-        private double Evaluate(Node root)
-        {
-            // the node is a constant node
-            if (root is ConstantNode constantNode) // pattern matching! shoutout to those poor souls in 355 who had to learn Haskell.
-            {
-                return constantNode.Value;
-            }
-
-            // the node is a varaible node
-            if (root is VariableNode variableNode)
-            {
-                return this.variables[variableNode.Name];
-            }
-
-            // the node is an operator node
-            if (root is OperatorNode operatorNode)
-            {
-                // but which one?
-                switch (operatorNode.Operator)
-                {
-                    case '+':
-                        return this.Evaluate(operatorNode.Left) + this.Evaluate(operatorNode.Right);
-                    case '-':
-                        return this.Evaluate(operatorNode.Left) - this.Evaluate(operatorNode.Right);
-                    case '*':
-                        return this.Evaluate(operatorNode.Left) * this.Evaluate(operatorNode.Right);
-                    case '/':
-                        if (this.Evaluate(operatorNode.Right) == 0)
-                        {
-                            throw new Exception("Cant divide by Zero");
-                        }
-
-                        return this.Evaluate(operatorNode.Left) / this.Evaluate(operatorNode.Right);
-
-                    default: // if it is not any of the operators that we support, throw an exception:
-                        throw new NotSupportedException(
-                            "Operator " + operatorNode.Operator.ToString() + " not supported.");
-                }
-            }
-
-            throw new NotSupportedException();
         }
     }
 }

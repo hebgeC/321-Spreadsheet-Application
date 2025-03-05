@@ -34,5 +34,15 @@ namespace SpreadsheetEngine
         {
             get { return this.priority; }
         }
+
+        /// <summary>
+        /// Evaluates node.
+        /// </summary>
+        /// <param name="variables">variables incase evaluation must reference variables in the expression.</param>
+        /// <returns>value of node at a point in the tree.</returns>
+        public override double Evaluate(Dictionary<string, double> variables)
+        {
+            return this.Left.Evaluate(variables) + this.Right.Evaluate(variables);
+        }
     }
 }
