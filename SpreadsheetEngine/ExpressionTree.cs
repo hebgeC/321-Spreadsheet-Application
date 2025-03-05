@@ -66,10 +66,6 @@ namespace SpreadsheetEngine
             List<Node> postfixExpression = new List<Node>(this.ConvertToPostfix(expressionList));
 
             Stack<Node> stack = new Stack<Node>();
-            VariableNode tempVariableNode;
-            ConstantNode tempConstantNode;
-            OperatorNode tempOperatorNode;
-            bool isConstant;
 
             foreach (Node item in postfixExpression)
             {
