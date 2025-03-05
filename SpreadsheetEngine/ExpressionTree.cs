@@ -62,17 +62,38 @@ namespace SpreadsheetEngine
         /// <returns>root node of expression tree.</returns>
         private Node Construct(string expression)
         {
-            List<string> postfixExpression = new List<string>(this.ConvertToPostfix(expression));
+            List<Node> expressionList = this.ToList(expression);
+            List<Node> postfixExpression = new List<Node>(this.ConvertToPostfix(expressionList));
+
             Stack<Node> stack = new Stack<Node>();
             VariableNode tempVariableNode;
             ConstantNode tempConstantNode;
             OperatorNode tempOperatorNode;
             bool isConstant;
 
-            // parse the list for variables
-            foreach (string term in postfixExpression)
+            foreach (Node item in postfixExpression)
             {
-           
+                if (item is VariableNode)
+                {
+                    VariableNode tempVar = item as VariableNode;
+
+                    this.variables.Add(tempVar.Name, 0);
+                    stack.Push(tempVar);
+                }
+                else if (item is ConstantNode)
+                {
+                    ConstantNode tempConst = item as ConstantNode;
+                    stack.Push(tempConst);
+                }
+                else
+                {
+                    OperatorNode tempOp = item as OperatorNode;
+
+                    tempOp.Left = stack.Pop();
+                    tempOp.Right = stack.Pop();
+
+                    stack.Push(tempOp);
+                }
             }
 
             return stack.Pop();
@@ -85,13 +106,13 @@ namespace SpreadsheetEngine
         /// <returns>list of each expression term and operator in postfix order.</returns>
         private List<Node> ConvertToPostfix(List<Node> expression)
         {
+            // TODO parenthesis support
+
             Stack<OperatorNode> stack = new Stack<OperatorNode>();
             List<Node> postfixExpression = new List<Node>();
 
             foreach (Node item in expression)
             {
-                // operator on every odd item (zero based indexing)
-
                 if (item is OperatorNode)
                 {
                     OperatorNode temp = item as OperatorNode;
@@ -157,6 +178,7 @@ namespace SpreadsheetEngine
 
         private List<Node> ToList(string expression)
         {
+            // TODO create constnode with value
             int asciiValue;
             StringBuilder currentTerm = new StringBuilder();
             List<Node> result = new List<Node>();
