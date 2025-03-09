@@ -89,6 +89,18 @@ namespace SpreadsheetEngine
             return this.grid[rowIndex, columnIndex];
         }
 
+        public double GetCellValue(int rowIndex, string columnIndexStr)
+        {
+            int specifiedColumn = char.ToUpper(columnIndexStr[0]) - 'A';
+
+            if (double.TryParse(this.grid[rowIndex, specifiedColumn].Value, out double number))
+            {
+                return number;
+            }
+
+            throw new Exception("nan"); // not a number
+        }
+
         /// <summary>
         /// Defines what to do when a cell property has been changed.
         /// </summary>
@@ -105,10 +117,8 @@ namespace SpreadsheetEngine
             {
                 if (cell.Text.Length > 1)
                 {
-                    string numberContent = cell.Text.Substring(2);
-
                     // check the first char in string for '='
-                    if (cell.Text.StartsWith("=") && cell.Text.Length >= 3 && Convert.ToInt32(numberContent) <= 50)
+                    if (cell.Text.StartsWith("=") && cell.Text.Length <= 4)
                     {
                         // formula
                         // for now we assume that the name of another cell follows '='. example B2
@@ -120,6 +130,42 @@ namespace SpreadsheetEngine
                         // pull value from specified cell and put in current cell
                         string specifiedCellContent = this.GetCell(specifiedRow, specifiedColumn).Value;
                         cell.value = specifiedCellContent;
+                    }
+
+                    // formula is expression
+                    else if (cell.Text.StartsWith("=") && cell.Text.Length >= 4)
+                    {
+                        // STEP 1: build expression tree from expression
+                        ExpressionTree expression = new ExpressionTree(cell.Text.Substring(1));
+
+                        // STEP 2: get list of variables from expression tree
+                        List<string> variableList = expression.GetVariableList();
+
+                        // STEP 3: set the value of each variable in tree
+                        foreach (string variable in variableList)
+                        {
+                            // get value of cell. (e.g. 'B2')
+                            int specifiedColumn = char.ToUpper(variable[0]) - 'A';
+                            int specifiedRow = Convert.ToInt32(variable.Substring(1)) - 1;
+
+                            string specifiedCellContent = this.GetCell(specifiedRow, specifiedColumn).Text;
+
+                            if (double.TryParse(specifiedCellContent, out double number))
+                            {
+                                // set the value of the varialbe
+                                expression.SetVariable(variable, number);
+                            }
+                            else
+                            {
+                                throw new Exception("nan"); // not a number
+                            }
+                        }
+
+                        // set the value of the cell to the evaluated expression
+                        double value = expression.Evaluate();
+
+                        cell.value = value.ToString();
+
                     }
 
                     // just copy Text to Value

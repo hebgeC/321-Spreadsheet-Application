@@ -31,7 +31,7 @@ namespace SpreadsheetEngine
         }
 
         /// <summary>
-        /// Sets the specified variable within the ExpressionTree variables dictionary.
+        /// Sets the value of the specified variable within the ExpressionTree variables dictionary.
         /// </summary>
         /// <param name="variableName">variable name to set.</param>
         /// <param name="variableValue">variable value to set.</param>
@@ -45,6 +45,22 @@ namespace SpreadsheetEngine
             {
                 throw new Exception("Variable doesnt exist");
             }
+        }
+
+        /// <summary>
+        /// getsList of strings of all variables used in expression.
+        /// </summary>
+        /// <returns>List of strings of all variables used in expression.</returns>
+        public List<string> GetVariableList()
+        {
+            List<string> variableNames = new List<string>();
+
+            foreach (var variable in this.variables)
+            {
+                variableNames.Add(variable.Key);
+            }
+
+            return variableNames;
         }
 
         /// <summary>
