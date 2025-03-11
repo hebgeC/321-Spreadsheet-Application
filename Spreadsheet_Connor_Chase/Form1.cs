@@ -63,6 +63,10 @@ namespace Spreadsheet_Connor_Chase
 
             // set the text of the cell in the spreadsheet equal to dateaGridView value
             this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = inputValue;
+
+            var internalCellValue = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Value;
+
+            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = internalCellValue;
         }
 
         /// <summary>
@@ -73,7 +77,11 @@ namespace Spreadsheet_Connor_Chase
         private void DataGridView1_CellBeginEdit(object sender, DataGridViewCellCancelEventArgs e)
         {
             string textProp = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text;
-            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = textProp;
+
+            if (textProp != string.Empty)
+            {
+                this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = textProp;
+            }
         }
 
         /// <summary>

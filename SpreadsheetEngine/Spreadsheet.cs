@@ -19,7 +19,8 @@ namespace SpreadsheetEngine
     /// </summary>
     public class Spreadsheet
     {
-        private Cell[,] grid; // this warning will have to be supressed
+        private Cell[,] grid;
+        private Dictionary<Cell, HashSet<Cell>> cellDependancies;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
@@ -44,6 +45,13 @@ namespace SpreadsheetEngine
                     this.grid[i, j].columnIndex = j;
                     this.grid[i, j].PropertyChanged += this.Cell_PropertyChanged;
                 }
+            }
+
+            this.cellDependancies = new Dictionary<Cell, HashSet<Cell>>();
+
+            foreach (Cell cell in this.grid)
+            {
+                this.cellDependancies[cell] = new HashSet<Cell>();
             }
         }
 
@@ -101,6 +109,24 @@ namespace SpreadsheetEngine
             throw new Exception("nan"); // not a number
         }
 
+        private void RefCell_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (sender is Cell cell && e.PropertyName == "Text")
+            {
+                // need to get the cells that depend on the sender
+                // the sender is a cell that is referenecd by one or more cells
+
+                foreach (Cell key in this.cellDependancies.Keys)
+                {
+                    if (this.cellDependancies[key].Contains(cell))
+                    {
+                        // key is dependant on cell
+                        key.Text = cell.Text;
+                    }
+                }
+            }
+        }
+
         /// <summary>
         /// Defines what to do when a cell property has been changed.
         /// </summary>
@@ -108,73 +134,72 @@ namespace SpreadsheetEngine
         /// <param name="e">e.</param>
         private void Cell_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            // this is where i do part 6
-            // if the text of the cell changed, then Spreadsheet updates the Value of the cell
-            // if Text does not start with '=', then Value = Text.
-
-            // detect when the 'Text' property changes.
             if (sender is Cell cell && e.PropertyName == "Text")
             {
-                if (cell.Text.Length > 1)
+                int specifiedColumn;
+                int specifiedRow;
+
+                Cell specifiedCell;
+                string specifiedCellContent;
+
+                // formula is a simple cell assignment
+                if (cell.Text.StartsWith("=") && cell.Text.Length <= 4 && cell.Text.Length > 1)
                 {
-                    // check the first char in string for '='
-                    if (cell.Text.StartsWith("=") && cell.Text.Length <= 4)
-                    {
-                        // formula
-                        // for now we assume that the name of another cell follows '='. example B2
+                    specifiedColumn = char.ToUpper(cell.Text[1]) - 'A';
+                    specifiedRow = Convert.ToInt32(cell.Text[2..]) - 1;
 
-                        // get cell location
-                        int specifiedColumn = char.ToUpper(cell.Text[1]) - 'A';
-                        int specifiedRow = Convert.ToInt32(cell.Text[2..]) - 1;
+                    // pull value from specified cell and put in current cell
+                    specifiedCell = this.GetCell(specifiedRow, specifiedColumn);
+                    specifiedCell.PropertyChanged += this.RefCell_PropertyChanged;
+                    specifiedCellContent = specifiedCell.value;
 
-                        // pull value from specified cell and put in current cell
-                        string specifiedCellContent = this.GetCell(specifiedRow, specifiedColumn).Value;
-                        cell.value = specifiedCellContent;
-                    }
+                    cell.value = specifiedCellContent;
 
-                    // formula is expression
-                    else if (cell.Text.StartsWith("=") && cell.Text.Length >= 4)
-                    {
-                        // STEP 1: build expression tree from expression
-                        ExpressionTree expression = new ExpressionTree(cell.Text.Substring(1));
-
-                        // STEP 2: get list of variables from expression tree
-                        List<string> variableList = expression.GetVariableList();
-
-                        // STEP 3: set the value of each variable in tree
-                        foreach (string variable in variableList)
-                        {
-                            // get value of cell. (e.g. 'B2')
-                            int specifiedColumn = char.ToUpper(variable[0]) - 'A';
-                            int specifiedRow = Convert.ToInt32(variable.Substring(1)) - 1;
-
-                            string specifiedCellContent = this.GetCell(specifiedRow, specifiedColumn).Text;
-
-                            if (double.TryParse(specifiedCellContent, out double number))
-                            {
-                                // set the value of the varialbe
-                                expression.SetVariable(variable, number);
-                            }
-                            else
-                            {
-                                throw new Exception("nan"); // not a number
-                            }
-                        }
-
-                        // set the value of the cell to the evaluated expression
-                        double value = expression.Evaluate();
-
-                        cell.value = value.ToString();
-
-                    }
-
-                    // just copy Text to Value
-                    else
-                    {
-                        cell.value = cell.Text;
-                    }
+                    // update cell dependancies
+                    this.cellDependancies[cell].Add(specifiedCell);
                 }
 
+                // formula is expression
+                else if (cell.Text.StartsWith("=") && cell.Text.Length >= 4)
+                {
+                    // STEP 1: build expression tree from expression
+                    ExpressionTree expression = new ExpressionTree(cell.Text.Substring(1));
+
+                    // STEP 2: get list of variables from expression tree
+                    List<string> variableList = expression.GetVariableList();
+
+                    // STEP 3: set the value of each variable in tree
+                    foreach (string variable in variableList)
+                    {
+                        // get value of cell. (e.g. 'B2')
+                        specifiedColumn = char.ToUpper(variable[0]) - 'A';
+                        specifiedRow = Convert.ToInt32(variable.Substring(1)) - 1;
+
+                        specifiedCell = this.GetCell(specifiedRow, specifiedColumn);
+                        specifiedCellContent = specifiedCell.value;
+
+                        if (double.TryParse(specifiedCellContent, out double number))
+                        {
+                            // set the value of the varialbe
+                            expression.SetVariable(variable, number);
+
+                            specifiedCell.PropertyChanged += this.RefCell_PropertyChanged;
+                        }
+                        else
+                        {
+                            throw new NotFiniteNumberException(); // not a number
+                        }
+                    }
+
+                    // set the value of the cell to the evaluated expression
+                    double value = expression.Evaluate();
+
+                    cell.value = value.ToString();
+                }
+                else
+                {
+                    cell.value = cell.Text;
+                }
 
                 // update grid
                 this.grid[cell.RowIndex, cell.columnIndex].value = cell.Value;
