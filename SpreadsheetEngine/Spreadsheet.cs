@@ -21,7 +21,8 @@ namespace SpreadsheetEngine
     public class Spreadsheet
     {
         private Cell[,] grid;
-        private Dictionary<Cell, HashSet<Cell>> cellDependancies;
+        private Dictionary<Cell, HashSet<Cell>> dependents; // each key (cell) is paired with a list of cells that depend upon the key
+        private Dictionary<Cell, HashSet<Cell>> dependencies; // each key (cell) is paired with a list of cells that the key depends on
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
@@ -48,11 +49,13 @@ namespace SpreadsheetEngine
                 }
             }
 
-            this.cellDependancies = new Dictionary<Cell, HashSet<Cell>>();
+            this.dependents = new Dictionary<Cell, HashSet<Cell>>();
+            this.dependencies = new Dictionary<Cell, HashSet<Cell>>();
 
             foreach (Cell cell in this.grid)
             {
-                this.cellDependancies[cell] = new HashSet<Cell>();
+                this.dependents[cell] = new HashSet<Cell>();
+                this.dependencies[cell] = new HashSet<Cell>();
             }
         }
 
@@ -98,18 +101,12 @@ namespace SpreadsheetEngine
             return this.grid[rowIndex, columnIndex];
         }
 
-        public double GetCellValue(int rowIndex, string columnIndexStr)
-        {
-            int specifiedColumn = char.ToUpper(columnIndexStr[0]) - 'A';
-
-            if (double.TryParse(this.grid[rowIndex, specifiedColumn].Value, out double number))
-            {
-                return number;
-            }
-
-            throw new Exception("nan"); // not a number
-        }
-
+        /// <summary>
+        /// defines what to do in the event an expression reference changes.
+        /// </summary>
+        /// <param name="sender">the object that fired the event.</param>
+        /// <param name="e">event arguments.</param>
+        /// <exception cref="NotFiniteNumberException">Not A Number.</exception>
         private void ExpressionRef_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (sender is Cell cell && e.PropertyName == "Text")
@@ -120,7 +117,7 @@ namespace SpreadsheetEngine
                 Cell refCell;
                 string refCellContent;
 
-                foreach (Cell dependant in this.cellDependancies[cell])
+                foreach (Cell dependant in this.dependents[cell])
                 {
                     ExpressionTree expression = new ExpressionTree(dependant.Text.Substring(1));
 
@@ -156,7 +153,11 @@ namespace SpreadsheetEngine
             }
         }
 
-
+        /// <summary>
+        /// defiens what to do in the event an assignment reference changes.
+        /// </summary>
+        /// <param name="sender">object who fired event.</param>
+        /// <param name="e">event arguments.</param>
         private void AssignmentRef_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (sender is Cell cell && e.PropertyName == "Text")
@@ -165,12 +166,11 @@ namespace SpreadsheetEngine
 
                 // get cells that depend on sender
                 // this way we are not searching through every cell for dependancies
-                foreach (Cell dependant in this.cellDependancies[cell])
+                foreach (Cell dependant in this.dependents[cell])
                 {
+                    dependant.PropertyChanged -= this.AssignmentRef_PropertyChanged;
                     dependant.Text = cell.Text;
                 }
-
-                this.CellPropertyChanged?.Invoke(sender, e);
             }
         }
 
@@ -204,7 +204,7 @@ namespace SpreadsheetEngine
 
                     // cell depends on refCell
                     // cell is added to list of cells that depend on refcell
-                    this.cellDependancies[refCell].Add(cell);
+                    this.dependents[refCell].Add(cell);
                 }
 
                 // formula is expression
@@ -216,7 +216,15 @@ namespace SpreadsheetEngine
                     // STEP 2: get list of variables from expression tree
                     List<string> variableList = expression.GetVariableList();
 
-                    // STEP 3: set the value of each variable in tree
+                    // STEP 3: clear any dependacies on the cell
+                    foreach (var item in this.dependencies[cell])
+                    {
+                        item.PropertyChanged -= this.ExpressionRef_PropertyChanged;
+                    }
+
+                    this.dependencies[cell].Clear();
+
+                    // STEP 4: set the value of each variable in tree
                     foreach (string variable in variableList)
                     {
                         // get value of cell. (e.g. 'B2')
@@ -232,7 +240,8 @@ namespace SpreadsheetEngine
                             expression.SetVariable(variable, number);
 
                             // update cell dependancies
-                            this.cellDependancies[refCell].Add(cell);
+                            this.dependents[refCell].Add(cell);
+                            this.dependencies[cell].Add(refCell);
 
                             refCell.PropertyChanged += this.ExpressionRef_PropertyChanged;
                         }
