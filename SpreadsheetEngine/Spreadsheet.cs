@@ -10,6 +10,7 @@ namespace SpreadsheetEngine
     using System.ComponentModel;
     using System.Data;
     using System.Linq;
+    using System.Linq.Expressions;
     using System.Runtime.CompilerServices;
     using System.Text;
     using System.Threading.Tasks;
@@ -109,21 +110,67 @@ namespace SpreadsheetEngine
             throw new Exception("nan"); // not a number
         }
 
-        private void RefCell_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void ExpressionRef_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (sender is Cell cell && e.PropertyName == "Text")
             {
-                // need to get the cells that depend on the sender
-                // the sender is a cell that is referenecd by one or more cells
+                int specifiedColumn;
+                int specifiedRow;
 
-                foreach (Cell key in this.cellDependancies.Keys)
+                Cell refCell;
+                string refCellContent;
+
+                foreach (Cell dependant in this.cellDependancies[cell])
                 {
-                    if (this.cellDependancies[key].Contains(cell))
+                    ExpressionTree expression = new ExpressionTree(dependant.Text.Substring(1));
+
+                    List<string> variableList = expression.GetVariableList();
+
+                    foreach (string variable in variableList)
                     {
-                        // key is dependant on cell
-                        key.Text = cell.Text;
+                        // get value of cell. (e.g. 'B2')
+                        specifiedColumn = char.ToUpper(variable[0]) - 'A';
+                        specifiedRow = Convert.ToInt32(variable.Substring(1)) - 1;
+
+                        refCell = this.GetCell(specifiedRow, specifiedColumn);
+                        refCellContent = refCell.value;
+
+                        if (double.TryParse(refCellContent, out double number))
+                        {
+                            // set the value of the varialbe
+                            expression.SetVariable(variable, number);
+                        }
+                        else
+                        {
+                            throw new NotFiniteNumberException(); // not a number
+                        }
                     }
+
+                    // set the value of the cell to the evaluated expression
+                    double value = expression.Evaluate();
+
+                    dependant.value = value.ToString();
+
+                    this.CellPropertyChanged?.Invoke(dependant, e);
                 }
+            }
+        }
+
+
+        private void AssignmentRef_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (sender is Cell cell && e.PropertyName == "Text")
+            {
+                // sender is the referenced cell.
+
+                // get cells that depend on sender
+                // this way we are not searching through every cell for dependancies
+                foreach (Cell dependant in this.cellDependancies[cell])
+                {
+                    dependant.Text = cell.Text;
+                }
+
+                this.CellPropertyChanged?.Invoke(sender, e);
             }
         }
 
@@ -139,8 +186,8 @@ namespace SpreadsheetEngine
                 int specifiedColumn;
                 int specifiedRow;
 
-                Cell specifiedCell;
-                string specifiedCellContent;
+                Cell refCell;
+                string refCellContent;
 
                 // formula is a simple cell assignment
                 if (cell.Text.StartsWith("=") && cell.Text.Length <= 4 && cell.Text.Length > 1)
@@ -149,14 +196,15 @@ namespace SpreadsheetEngine
                     specifiedRow = Convert.ToInt32(cell.Text[2..]) - 1;
 
                     // pull value from specified cell and put in current cell
-                    specifiedCell = this.GetCell(specifiedRow, specifiedColumn);
-                    specifiedCell.PropertyChanged += this.RefCell_PropertyChanged;
-                    specifiedCellContent = specifiedCell.value;
+                    refCell = this.GetCell(specifiedRow, specifiedColumn);
+                    refCell.PropertyChanged += this.AssignmentRef_PropertyChanged;
+                    refCellContent = refCell.value;
 
-                    cell.value = specifiedCellContent;
+                    cell.value = refCellContent;
 
-                    // update cell dependancies
-                    this.cellDependancies[cell].Add(specifiedCell);
+                    // cell depends on refCell
+                    // cell is added to list of cells that depend on refcell
+                    this.cellDependancies[refCell].Add(cell);
                 }
 
                 // formula is expression
@@ -175,15 +223,18 @@ namespace SpreadsheetEngine
                         specifiedColumn = char.ToUpper(variable[0]) - 'A';
                         specifiedRow = Convert.ToInt32(variable.Substring(1)) - 1;
 
-                        specifiedCell = this.GetCell(specifiedRow, specifiedColumn);
-                        specifiedCellContent = specifiedCell.value;
+                        refCell = this.GetCell(specifiedRow, specifiedColumn);
+                        refCellContent = refCell.value;
 
-                        if (double.TryParse(specifiedCellContent, out double number))
+                        if (double.TryParse(refCellContent, out double number))
                         {
                             // set the value of the varialbe
                             expression.SetVariable(variable, number);
 
-                            specifiedCell.PropertyChanged += this.RefCell_PropertyChanged;
+                            // update cell dependancies
+                            this.cellDependancies[refCell].Add(cell);
+
+                            refCell.PropertyChanged += this.ExpressionRef_PropertyChanged;
                         }
                         else
                         {
