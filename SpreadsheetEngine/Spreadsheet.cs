@@ -183,89 +183,113 @@ namespace SpreadsheetEngine
         {
             if (sender is Cell cell && e.PropertyName == "Text")
             {
-                int specifiedColumn;
-                int specifiedRow;
-
-                Cell refCell;
-                string refCellContent;
-
                 // formula is a simple cell assignment
                 if (cell.Text.StartsWith("=") && cell.Text.Length <= 4 && cell.Text.Length > 1)
                 {
-                    specifiedColumn = char.ToUpper(cell.Text[1]) - 'A';
-                    specifiedRow = Convert.ToInt32(cell.Text[2..]) - 1;
-
-                    // pull value from specified cell and put in current cell
-                    refCell = this.GetCell(specifiedRow, specifiedColumn);
-                    refCell.PropertyChanged += this.AssignmentRef_PropertyChanged;
-                    refCellContent = refCell.value;
-
-                    cell.value = refCellContent;
-
-                    // cell depends on refCell
-                    // cell is added to list of cells that depend on refcell
-                    this.dependents[refCell].Add(cell);
+                    HandleAssignment(cell);
                 }
 
                 // formula is expression
                 else if (cell.Text.StartsWith("=") && cell.Text.Length >= 4)
                 {
-                    // STEP 1: build expression tree from expression
-                    ExpressionTree expression = new ExpressionTree(cell.Text.Substring(1));
-
-                    // STEP 2: get list of variables from expression tree
-                    List<string> variableList = expression.GetVariableList();
-
-                    // STEP 3: clear any dependacies on the cell
-                    foreach (var item in this.dependencies[cell])
-                    {
-                        item.PropertyChanged -= this.ExpressionRef_PropertyChanged;
-                    }
-
-                    this.dependencies[cell].Clear();
-
-                    // STEP 4: set the value of each variable in tree
-                    foreach (string variable in variableList)
-                    {
-                        // get value of cell. (e.g. 'B2')
-                        specifiedColumn = char.ToUpper(variable[0]) - 'A';
-                        specifiedRow = Convert.ToInt32(variable.Substring(1)) - 1;
-
-                        refCell = this.GetCell(specifiedRow, specifiedColumn);
-                        refCellContent = refCell.value;
-
-                        if (double.TryParse(refCellContent, out double number))
-                        {
-                            // set the value of the varialbe
-                            expression.SetVariable(variable, number);
-
-                            // update cell dependancies
-                            this.dependents[refCell].Add(cell);
-                            this.dependencies[cell].Add(refCell);
-
-                            refCell.PropertyChanged += this.ExpressionRef_PropertyChanged;
-                        }
-                        else
-                        {
-                            throw new NotFiniteNumberException(); // not a number
-                        }
-                    }
-
-                    // set the value of the cell to the evaluated expression
-                    double value = expression.Evaluate();
-
-                    cell.value = value.ToString();
+                    HandleExpression(cell);
                 }
                 else
                 {
                     cell.value = cell.Text;
                 }
 
-                // update grid
                 this.grid[cell.RowIndex, cell.columnIndex].value = cell.Value;
             }
 
             this.CellPropertyChanged?.Invoke(sender, e);
+        }
+
+        /// <summary>
+        /// handles expression formula.
+        /// </summary>
+        /// <param name="cell">cell containing expression.</param>
+        /// <exception cref="NotFiniteNumberException">not a number.</exception>
+        private void HandleExpression(Cell cell)
+        {
+            int specifiedColumn;
+            int specifiedRow;
+
+            Cell refCell;
+            string refCellContent;
+
+            // STEP 1: build expression tree from expression
+            ExpressionTree expression = new ExpressionTree(cell.Text.Substring(1));
+
+            // STEP 2: get list of variables from expression tree
+            List<string> variableList = expression.GetVariableList();
+
+            // STEP 3: clear the cell's dependacies
+            foreach (var item in this.dependencies[cell])
+            {
+                item.PropertyChanged -= this.ExpressionRef_PropertyChanged;
+            }
+
+            this.dependencies[cell].Clear();
+
+            // STEP 4: set the value of each variable in tree
+            foreach (string variable in variableList)
+            {
+                // get value of cell. (e.g. 'B2')
+                specifiedColumn = char.ToUpper(variable[0]) - 'A';
+                specifiedRow = Convert.ToInt32(variable.Substring(1)) - 1;
+
+                refCell = this.GetCell(specifiedRow, specifiedColumn);
+                refCellContent = refCell.value;
+
+                if (double.TryParse(refCellContent, out double number))
+                {
+                    // set the value of the varialbe
+                    expression.SetVariable(variable, number);
+
+                    // update cell dependancies
+                    this.dependents[refCell].Add(cell);
+                    this.dependencies[cell].Add(refCell);
+
+                    refCell.PropertyChanged += this.ExpressionRef_PropertyChanged;
+                }
+                else
+                {
+                    throw new NotFiniteNumberException(); // not a number
+                }
+            }
+
+            // set the value of the cell to the evaluated expression
+            double value = expression.Evaluate();
+
+            cell.value = value.ToString();
+        }
+
+        /// <summary>
+        /// handles assignment formula.
+        /// </summary>
+        /// <param name="cell">cell containing assignment formula.</param>
+        private void HandleAssignment(Cell cell)
+        {
+            int specifiedColumn;
+            int specifiedRow;
+
+            Cell refCell;
+            string refCellContent;
+
+            specifiedColumn = char.ToUpper(cell.Text[1]) - 'A';
+            specifiedRow = Convert.ToInt32(cell.Text[2..]) - 1;
+
+            // pull value from specified cell and put in current cell
+            refCell = this.GetCell(specifiedRow, specifiedColumn);
+            refCell.PropertyChanged += this.AssignmentRef_PropertyChanged;
+            refCellContent = refCell.value;
+
+            cell.value = refCellContent;
+
+            // cell depends on refCell
+            // cell is added to list of cells that depend on refcell
+            this.dependents[refCell].Add(cell);
         }
     }
 
