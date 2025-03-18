@@ -6,7 +6,6 @@
     /// <summary>
     /// Base class of a single cell.
     /// </summary>
-
     public abstract class Cell : INotifyPropertyChanged
     {
         /// <summary>

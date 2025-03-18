@@ -186,13 +186,13 @@ namespace SpreadsheetEngine
                 // formula is a simple cell assignment
                 if (cell.Text.StartsWith("=") && cell.Text.Length <= 4 && cell.Text.Length > 1)
                 {
-                    HandleAssignment(cell);
+                    this.HandleAssignment(cell);
                 }
 
                 // formula is expression
                 else if (cell.Text.StartsWith("=") && cell.Text.Length >= 4)
                 {
-                    HandleExpression(cell);
+                    this.HandleExpression(cell);
                 }
                 else
                 {
