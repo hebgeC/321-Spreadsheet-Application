@@ -51,12 +51,36 @@ namespace Spreadsheet_Connor_Chase
         {
         }
 
+        /// <summary>
+        /// displpays evaluation of cell upon end editing.
+        /// </summary>
+        /// <param name="sender">the object sender.</param>
+        /// <param name="e">event arguments.</param>
         private void DataGridView1_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0 && e.ColumnIndex >= 0)
+            // get value from dataGridView at specified index
+            string inputValue = this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value?.ToString() ?? string.Empty;
+
+            // set the text of the cell in the spreadsheet equal to dateaGridView value
+            this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = inputValue;
+
+            var internalCellValue = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Value;
+
+            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = internalCellValue;
+        }
+
+        /// <summary>
+        /// displays test property of cell upon editing.
+        /// </summary>
+        /// <param name="sender">the object sender.</param>
+        /// <param name="e">event arguments.</param>
+        private void DataGridView1_CellBeginEdit(object sender, DataGridViewCellCancelEventArgs e)
+        {
+            string textProp = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text;
+
+            if (textProp != string.Empty)
             {
-                string newValue = this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value?.ToString() ?? string.Empty;
-                this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = newValue;
+                this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = textProp;
             }
         }
 

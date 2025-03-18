@@ -163,5 +163,22 @@ namespace SpreadSheetEngineTests
 
             Assert.AreEqual("Cant divide by Zero", exception.Message);
         }
+
+        /// <summary>
+        /// tests GetVariableList.
+        /// </summary>
+        [Test]
+        public void TestGetVariableList()
+        {
+            ExpressionTree tree = new ExpressionTree("a1+a2");
+
+            List<string> expectedVariableList = new List<string>();
+            expectedVariableList.Add("a1");
+            expectedVariableList.Add("a2");
+
+            List<string> actualVariableList = tree.GetVariableList();
+
+            Assert.AreEqual(expectedVariableList, actualVariableList);
+        }
     }
 }

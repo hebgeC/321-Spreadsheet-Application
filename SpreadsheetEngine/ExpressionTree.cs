@@ -31,7 +31,7 @@ namespace SpreadsheetEngine
         }
 
         /// <summary>
-        /// Sets the specified variable within the ExpressionTree variables dictionary.
+        /// Sets the value of the specified variable within the ExpressionTree variables dictionary.
         /// </summary>
         /// <param name="variableName">variable name to set.</param>
         /// <param name="variableValue">variable value to set.</param>
@@ -45,6 +45,22 @@ namespace SpreadsheetEngine
             {
                 throw new Exception("Variable doesnt exist");
             }
+        }
+
+        /// <summary>
+        /// getsList of strings of all variables used in expression.
+        /// </summary>
+        /// <returns>List of strings of all variables used in expression.</returns>
+        public List<string> GetVariableList()
+        {
+            List<string> variableNames = new List<string>();
+
+            foreach (var variable in this.variables)
+            {
+                variableNames.Add(variable.Key);
+            }
+
+            return variableNames;
         }
 
         /// <summary>
@@ -169,26 +185,30 @@ namespace SpreadsheetEngine
             {
                 asciiValue = (int)character;
 
-                // need to check if its an operator using ascii values. that way we dont need to add more hard coded operators in the future.
-                // checking of the character is a letter or number
-                if ((asciiValue < 48 || asciiValue > 57) && (asciiValue < 65 || asciiValue > 90) && (asciiValue < 97 || asciiValue > 122))
+                // ignore whitespace
+                if (asciiValue != 32)
                 {
-                    operatorNode = NodeFactory.CreateNode(character.ToString());
-                    currentOperand = NodeFactory.CreateNode(currentTerm.ToString());
-
-                    if (currentTerm.Length != 0)
+                    // need to check if its an operator using ascii values. that way we dont need to add more hard coded operators in the future.
+                    // checking of the character is a letter or number
+                    if ((asciiValue < 48 || asciiValue > 57) && (asciiValue < 65 || asciiValue > 90) && (asciiValue < 97 || asciiValue > 122))
                     {
-                        result.Add(currentOperand);
+                        operatorNode = NodeFactory.CreateNode(character.ToString());
+                        currentOperand = NodeFactory.CreateNode(currentTerm.ToString());
+
+                        if (currentTerm.Length != 0)
+                        {
+                            result.Add(currentOperand);
+                        }
+
+                        result.Add(operatorNode);
+
+                        currentTerm.Clear();
                     }
-
-                    result.Add(operatorNode);
-
-                    currentTerm.Clear();
-                }
-                else
-                {
-                    // no operator was encountered. build the current term with the incoming character
-                    currentTerm.Append(character);
+                    else
+                    {
+                        // no operator was encountered. build the current term with the incoming character
+                        currentTerm.Append(character);
+                    }
                 }
             }
 
