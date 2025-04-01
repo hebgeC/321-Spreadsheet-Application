@@ -31,6 +31,8 @@
             dataGridView1 = new DataGridView();
             Demo = new Button();
             ChangeBackgroundColorButton = new Button();
+            UndoButton = new Button();
+            RedoButton = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -39,11 +41,10 @@
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Dock = DockStyle.Fill;
-            dataGridView1.Location = new Point(0, 0);
+            dataGridView1.Location = new Point(0, 36);
             dataGridView1.Name = "dataGridView1";
             dataGridView1.RowHeadersWidth = 62;
-            dataGridView1.Size = new Size(800, 450);
+            dataGridView1.Size = new Size(800, 374);
             dataGridView1.TabIndex = 0;
             dataGridView1.CellBeginEdit += DataGridView1_CellBeginEdit;
             dataGridView1.CellContentClick += DataGridView1_CellEndEdit;
@@ -62,20 +63,44 @@
             // 
             // ChangeBackgroundColorButton
             // 
-            ChangeBackgroundColorButton.Dock = DockStyle.Bottom;
-            ChangeBackgroundColorButton.Location = new Point(0, 382);
+            ChangeBackgroundColorButton.Location = new Point(150, 0);
+            ChangeBackgroundColorButton.Margin = new Padding(0);
             ChangeBackgroundColorButton.Name = "ChangeBackgroundColorButton";
-            ChangeBackgroundColorButton.Size = new Size(800, 34);
+            ChangeBackgroundColorButton.Size = new Size(250, 34);
             ChangeBackgroundColorButton.TabIndex = 2;
             ChangeBackgroundColorButton.Text = "Change Background Color";
             ChangeBackgroundColorButton.UseVisualStyleBackColor = true;
             ChangeBackgroundColorButton.Click += ChangeBackgroundColorButton_Click;
+            // 
+            // UndoButton
+            // 
+            UndoButton.Location = new Point(0, 0);
+            UndoButton.Margin = new Padding(0);
+            UndoButton.Name = "UndoButton";
+            UndoButton.Size = new Size(75, 34);
+            UndoButton.TabIndex = 3;
+            UndoButton.Text = "Undo";
+            UndoButton.UseVisualStyleBackColor = true;
+            UndoButton.Click += UndoButton_Click;
+            // 
+            // RedoButton
+            // 
+            RedoButton.Location = new Point(75, 0);
+            RedoButton.Margin = new Padding(0);
+            RedoButton.Name = "RedoButton";
+            RedoButton.Size = new Size(75, 34);
+            RedoButton.TabIndex = 4;
+            RedoButton.Text = "Redo";
+            RedoButton.UseVisualStyleBackColor = true;
+            RedoButton.Click += RedoButton_Click;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(RedoButton);
+            Controls.Add(UndoButton);
             Controls.Add(ChangeBackgroundColorButton);
             Controls.Add(Demo);
             Controls.Add(dataGridView1);
@@ -91,5 +116,7 @@
         private DataGridView dataGridView1;
         private Button Demo;
         private Button ChangeBackgroundColorButton;
+        private Button UndoButton;
+        private Button RedoButton;
     }
 }

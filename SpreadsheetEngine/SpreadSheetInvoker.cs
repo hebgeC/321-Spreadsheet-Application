@@ -15,6 +15,8 @@
         private Stack<ICommand> undo = new Stack<ICommand>();
         private Stack<ICommand> redo = new Stack<ICommand>();
 
+        public SpreadSheetInvoker() { }
+
         /// <summary>
         /// Enqueue a command.
         /// </summary>

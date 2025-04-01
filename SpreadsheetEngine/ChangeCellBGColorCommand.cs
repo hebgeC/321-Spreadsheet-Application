@@ -11,20 +11,35 @@
     /// </summary>
     public class ChangeCellBGColorCommand : ICommand
     {
-        private Cell cell;
-        private uint newColor;
-        private uint prevColor;
+        private List<Cell> cells;
+        private List<uint> newColor;
+        private List<uint> prevColor;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangeCellBGColorCommand"/> class.
         /// </summary>
         /// <param name="cell">referenced cell.</param>
         /// <param name="color">newColor to change to.</param>
-        public ChangeCellBGColorCommand(Cell cell, uint color)
+        public ChangeCellBGColorCommand(List<Cell> cells, uint color)
         {
-            this.cell = cell;
-            this.newColor = color;
-            this.prevColor = cell.BGColor;
+            this.cells = new List<Cell>();
+            this.newColor = new List<uint>();
+            this.prevColor = new List<uint>();
+
+            foreach (Cell cell in cells)
+            {
+                this.cells.Add(cell);
+                this.newColor.Add(color);
+
+                if (cell.BGColor == 0)
+                {
+                    this.prevColor.Add(0xFFFFFFFF);
+                }
+                else
+                {
+                    this.prevColor.Add(cell.BGColor);
+                }
+            }
         }
 
         /// <summary>
@@ -32,7 +47,13 @@
         /// </summary>
         public void Execute()
         {
-            this.cell.ChangeBGColor(this.newColor);
+            int index = 0;
+
+            foreach (Cell cell in this.cells)
+            {
+                cell.BGColor = this.newColor[index];
+                index++;
+            }
         }
 
         /// <summary>
@@ -40,7 +61,13 @@
         /// </summary>
         public void UnExecute()
         {
-            this.cell.ChangeBGColor(this.prevColor);
+            int index = 0;
+
+            foreach (Cell cell in this.cells)
+            {
+                cell.BGColor = this.prevColor[index];
+                index++;
+            }
         }
     }
 }

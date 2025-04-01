@@ -17,6 +17,7 @@ namespace Spreadsheet_Connor_Chase
     public partial class Form1 : Form
     {
         private Spreadsheet spreadsheet;
+        private SpreadSheetInvoker invoker;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Form1"/> class.
@@ -26,6 +27,7 @@ namespace Spreadsheet_Connor_Chase
             this.InitializeComponent();
             this.InitializeDataGrid();
             this.spreadsheet = new Spreadsheet(50, 26);
+            this.invoker = new SpreadSheetInvoker();
             this.spreadsheet.CellPropertyChanged += this.Spreadsheet_CellPropertyChanged;
         }
 
@@ -71,9 +73,8 @@ namespace Spreadsheet_Connor_Chase
             // set the text of the cell in the spreadsheet equal to dateaGridView value
             Cell internalCell = this.spreadsheet.GetCell(rowIndex, columnIndex);
             ChangeCellTextCommand command = new ChangeCellTextCommand(internalCell, inputValue);
-            SpreadSheetInvoker invoker = new SpreadSheetInvoker();
-            invoker.SetCommand(command);
-            invoker.ExecuteCommand();
+            this.invoker.SetCommand(command);
+            this.invoker.ExecuteCommand();
             var internalCellValue = this.spreadsheet.GetCell(rowIndex, columnIndex).Value;
             this.dataGridView1.Rows[rowIndex].Cells[columnIndex].Value = internalCellValue;
         }
@@ -173,17 +174,29 @@ namespace Spreadsheet_Connor_Chase
 
             if (MyDialog.ShowDialog() == DialogResult.OK)
             {
+                List<Cell> internalCells = new List<Cell>();
+
                 foreach (DataGridViewCell cell in selectedCells)
                 {
                     int rowIndex = cell.RowIndex;
                     int columnIndex = cell.ColumnIndex;
-                    Cell internalCell = this.spreadsheet.GetCell(rowIndex, columnIndex);
-                    ChangeCellBGColorCommand command = new ChangeCellBGColorCommand(internalCell, (uint)MyDialog.Color.ToArgb());
-                    SpreadSheetInvoker invoker = new SpreadSheetInvoker();
-                    invoker.SetCommand(command);
-                    invoker.ExecuteCommand();
+                    internalCells.Add(this.spreadsheet.GetCell(rowIndex, columnIndex));
                 }
+
+                ChangeCellBGColorCommand command = new ChangeCellBGColorCommand(internalCells, (uint)MyDialog.Color.ToArgb());
+                this.invoker.SetCommand(command);
+                this.invoker.ExecuteCommand();
             }
+        }
+
+        private void RedoButton_Click(object sender, EventArgs e)
+        {
+            this.invoker.Redo();
+        }
+
+        private void UndoButton_Click(object sender, EventArgs e)
+        {
+            this.invoker.Undo();
         }
     }
 }
