@@ -28,7 +28,51 @@ namespace Spreadsheet_Connor_Chase
             this.InitializeDataGrid();
             this.spreadsheet = new Spreadsheet(50, 26);
             this.invoker = new SpreadSheetInvoker();
+            this.invoker.PropertyChanged += this.SpreadsheetInvoker_PropertyChanged;
             this.spreadsheet.CellPropertyChanged += this.Spreadsheet_CellPropertyChanged;
+        }
+
+        private void SpreadsheetInvoker_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            // handle disabling/ enabling undo/redo buttons. handle setting button text with title command
+            if (sender is bool isEmpty)
+            {
+                if (e.PropertyName == "IsUndoEmpty")
+                {
+                    if (isEmpty)
+                    {
+                        this.UndoButton.Enabled = false;
+                    }
+                    else
+                    {
+                        this.UndoButton.Enabled = true;
+                    }
+                }
+
+                if (e.PropertyName == "IsRedoEmpty")
+                {
+                    if (isEmpty)
+                    {
+                        this.RedoButton.Enabled = false;
+                    }
+                    else
+                    {
+                        this.RedoButton.Enabled = true;
+                    }
+                }
+            }
+            else if (sender is string title)
+            {
+                if (e.PropertyName == "UndoCommandTitle")
+                {
+
+                }
+
+                if (e.PropertyName == "RedoCommandTitle")
+                {
+
+                }
+            }
         }
 
         private void Spreadsheet_CellPropertyChanged(object? sender, PropertyChangedEventArgs e)

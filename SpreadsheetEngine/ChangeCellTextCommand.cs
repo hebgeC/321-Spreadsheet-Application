@@ -16,6 +16,17 @@
         private string oldText;
 
         /// <summary>
+        /// Gets command title.
+        /// </summary>
+        public string Title
+        {
+            get
+            {
+                return "cell text change";
+            }
+        }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="ChangeCellTextCommand"/> class.
         /// </summary>
         /// <param name="cell">reference cell.</param>

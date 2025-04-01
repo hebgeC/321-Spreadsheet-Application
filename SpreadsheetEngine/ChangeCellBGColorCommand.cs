@@ -16,6 +16,17 @@
         private List<uint> prevColor;
 
         /// <summary>
+        /// Gets command title.
+        /// </summary>
+        public string Title
+        {
+            get
+            {
+                return "cell color change";
+            }
+        }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="ChangeCellBGColorCommand"/> class.
         /// </summary>
         /// <param name="cell">referenced cell.</param>

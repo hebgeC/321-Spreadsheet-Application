@@ -12,6 +12,11 @@
     public interface ICommand
     {
         /// <summary>
+        /// Gets title of command.
+        /// </summary>
+        public string Title { get; }
+
+        /// <summary>
         /// Method to execute command.
         /// </summary>
         public void Execute();
