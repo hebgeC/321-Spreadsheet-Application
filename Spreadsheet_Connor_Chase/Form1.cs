@@ -175,11 +175,11 @@ namespace Spreadsheet_Connor_Chase
                     int rowIndex = cell.RowIndex;
                     int columnIndex = cell.ColumnIndex;
 
-                    this.spreadsheet.GetCell(rowIndex, columnIndex).BGColor = (uint)MyDialog.Color.ToArgb();
+                    Cell internalCell = this.spreadsheet.GetCell(rowIndex, columnIndex);
+                    ChangeCellBGColorCommand command = new ChangeCellBGColorCommand(internalCell, (uint)MyDialog.Color.ToArgb());
 
-                    ChangeCellBGColorCommand command(cell);
-
-                    this.spreadsheet.EnqueueCommand();
+                    SpreadSheetInvoker.EnqueueCommand(command, this.spreadsheet);
+                    SpreadSheetInvoker.PopCommand(this.spreadsheet);
                 }
             }
         }

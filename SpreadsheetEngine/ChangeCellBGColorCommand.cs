@@ -14,7 +14,12 @@
         private Cell cell;
         private uint color;
 
-        ChangeCellBGColorCommand(Cell cell, uint color)
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ChangeCellBGColorCommand"/> class.
+        /// </summary>
+        /// <param name="cell">referenced cell.</param>
+        /// <param name="color">color to change to.</param>
+        public ChangeCellBGColorCommand(Cell cell, uint color)
         {
             this.cell = cell;
             this.color = color;

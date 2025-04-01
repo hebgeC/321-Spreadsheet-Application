@@ -23,25 +23,8 @@ namespace SpreadsheetEngine
         private Cell[,] grid;
         private Dictionary<Cell, HashSet<Cell>> dependents; // each key (cell) is paired with a list of cells that depend upon the key
         private Dictionary<Cell, HashSet<Cell>> dependencies; // each key (cell) is paired with a list of cells that the key depends on
+        public Queue<ICommand> CommandQueue {  get; private set; }
 
-        private Queue<ICommand> commandQueue;
-
-        /// <summary>
-        /// Enqueue a command.
-        /// </summary>
-        /// <param name="command">command.</param>
-        public void EnqueueCommand(ICommand command)
-        {
-            this.commandQueue.Enqueue(command);
-        }
-
-        /// <summary>
-        /// pops and executes command from command queue.
-        /// </summary>
-        public void PopCommand()
-        {
-            this.commandQueue.Dequeue().Execute();
-        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
@@ -56,6 +39,7 @@ namespace SpreadsheetEngine
             }
 
             this.grid = new Cell[rows, columns];
+            this.CommandQueue = new Queue<ICommand>();
 
             for (int i = 0; i < rows; i++)
             {
