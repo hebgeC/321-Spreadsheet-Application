@@ -9,6 +9,7 @@ namespace Spreadsheet_Connor_Chase
     using System.ComponentModel;
     using System.Security.Cryptography;
     using SpreadsheetEngine;
+    using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
     /// <summary>
     /// The UI class for this Form.
@@ -27,8 +28,6 @@ namespace Spreadsheet_Connor_Chase
             this.spreadsheet = new Spreadsheet(50, 26);
             this.spreadsheet.CellPropertyChanged += this.Spreadsheet_CellPropertyChanged;
         }
-
-        // ... other code ...
 
         private void Spreadsheet_CellPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
@@ -66,13 +65,16 @@ namespace Spreadsheet_Connor_Chase
         {
             // get value from dataGridView at specified index
             string inputValue = this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value?.ToString() ?? string.Empty;
+            int rowIndex = e.RowIndex;
+            int columnIndex = e.ColumnIndex;
 
             // set the text of the cell in the spreadsheet equal to dateaGridView value
-            this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = inputValue;
-
-            var internalCellValue = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Value;
-
-            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = internalCellValue;
+            Cell internalCell = this.spreadsheet.GetCell(rowIndex, columnIndex);
+            ChangeCellTextCommand command = new ChangeCellTextCommand(internalCell, inputValue);
+            SpreadSheetInvoker.EnqueueCommand(command, this.spreadsheet);
+            SpreadSheetInvoker.PopCommand(this.spreadsheet);
+            var internalCellValue = this.spreadsheet.GetCell(rowIndex, columnIndex).Value;
+            this.dataGridView1.Rows[rowIndex].Cells[columnIndex].Value = internalCellValue;
         }
 
         /// <summary>
@@ -174,10 +176,8 @@ namespace Spreadsheet_Connor_Chase
                 {
                     int rowIndex = cell.RowIndex;
                     int columnIndex = cell.ColumnIndex;
-
                     Cell internalCell = this.spreadsheet.GetCell(rowIndex, columnIndex);
                     ChangeCellBGColorCommand command = new ChangeCellBGColorCommand(internalCell, (uint)MyDialog.Color.ToArgb());
-
                     SpreadSheetInvoker.EnqueueCommand(command, this.spreadsheet);
                     SpreadSheetInvoker.PopCommand(this.spreadsheet);
                 }

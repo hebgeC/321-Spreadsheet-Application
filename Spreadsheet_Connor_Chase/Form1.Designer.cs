@@ -62,8 +62,8 @@
             // 
             // ChangeBackgroundColorButton
             // 
-            ChangeBackgroundColorButton.Dock = DockStyle.Top;
-            ChangeBackgroundColorButton.Location = new Point(0, 0);
+            ChangeBackgroundColorButton.Dock = DockStyle.Bottom;
+            ChangeBackgroundColorButton.Location = new Point(0, 382);
             ChangeBackgroundColorButton.Name = "ChangeBackgroundColorButton";
             ChangeBackgroundColorButton.Size = new Size(800, 34);
             ChangeBackgroundColorButton.TabIndex = 2;
