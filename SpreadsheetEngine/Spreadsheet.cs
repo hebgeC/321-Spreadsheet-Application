@@ -23,8 +23,8 @@ namespace SpreadsheetEngine
         private Cell[,] grid;
         private Dictionary<Cell, HashSet<Cell>> dependents; // each key (cell) is paired with a list of cells that depend upon the key
         private Dictionary<Cell, HashSet<Cell>> dependencies; // each key (cell) is paired with a list of cells that the key depends on
-        public Queue<ICommand> CommandQueue {  get; private set; }
 
+        //public Queue<ICommand> CommandQueue { get; private set; }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
@@ -39,7 +39,7 @@ namespace SpreadsheetEngine
             }
 
             this.grid = new Cell[rows, columns];
-            this.CommandQueue = new Queue<ICommand>();
+            //this.CommandQueue = new Queue<ICommand>();
 
             for (int i = 0; i < rows; i++)
             {
@@ -171,7 +171,7 @@ namespace SpreadsheetEngine
                 // this way we are not searching through every cell for dependancies
                 foreach (Cell dependant in this.dependents[cell])
                 {
-                    // we unsubscribe from the event handler because when the text property is changed, the necessary references will be made again
+                    // we unsubscribe from the event handler because when the newText property is changed, the necessary references will be made again
                     dependant.PropertyChanged -= this.AssignmentRef_PropertyChanged;
                     dependant.Text = cell.Text;
                 }

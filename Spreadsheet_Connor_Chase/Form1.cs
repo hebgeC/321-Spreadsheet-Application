@@ -71,8 +71,9 @@ namespace Spreadsheet_Connor_Chase
             // set the text of the cell in the spreadsheet equal to dateaGridView value
             Cell internalCell = this.spreadsheet.GetCell(rowIndex, columnIndex);
             ChangeCellTextCommand command = new ChangeCellTextCommand(internalCell, inputValue);
-            SpreadSheetInvoker.EnqueueCommand(command, this.spreadsheet);
-            SpreadSheetInvoker.PopCommand(this.spreadsheet);
+            SpreadSheetInvoker invoker = new SpreadSheetInvoker();
+            invoker.SetCommand(command);
+            invoker.ExecuteCommand();
             var internalCellValue = this.spreadsheet.GetCell(rowIndex, columnIndex).Value;
             this.dataGridView1.Rows[rowIndex].Cells[columnIndex].Value = internalCellValue;
         }
@@ -178,8 +179,9 @@ namespace Spreadsheet_Connor_Chase
                     int columnIndex = cell.ColumnIndex;
                     Cell internalCell = this.spreadsheet.GetCell(rowIndex, columnIndex);
                     ChangeCellBGColorCommand command = new ChangeCellBGColorCommand(internalCell, (uint)MyDialog.Color.ToArgb());
-                    SpreadSheetInvoker.EnqueueCommand(command, this.spreadsheet);
-                    SpreadSheetInvoker.PopCommand(this.spreadsheet);
+                    SpreadSheetInvoker invoker = new SpreadSheetInvoker();
+                    invoker.SetCommand(command);
+                    invoker.ExecuteCommand();
                 }
             }
         }

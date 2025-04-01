@@ -15,5 +15,10 @@
         /// Method to execute command.
         /// </summary>
         public void Execute();
+
+        /// <summary>
+        /// Method to un-execute a command.
+        /// </summary>
+        public void UnExecute();
     }
 }

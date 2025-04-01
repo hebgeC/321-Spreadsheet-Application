@@ -7,22 +7,24 @@
     using System.Threading.Tasks;
 
     /// <summary>
-    /// Command to change a cells background color.
+    /// Command to change a cells background newColor.
     /// </summary>
     public class ChangeCellBGColorCommand : ICommand
     {
         private Cell cell;
-        private uint color;
+        private uint newColor;
+        private uint prevColor;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangeCellBGColorCommand"/> class.
         /// </summary>
         /// <param name="cell">referenced cell.</param>
-        /// <param name="color">color to change to.</param>
+        /// <param name="color">newColor to change to.</param>
         public ChangeCellBGColorCommand(Cell cell, uint color)
         {
             this.cell = cell;
-            this.color = color;
+            this.newColor = color;
+            this.prevColor = cell.BGColor;
         }
 
         /// <summary>
@@ -30,7 +32,15 @@
         /// </summary>
         public void Execute()
         {
-            this.cell.ChangeBGColor(this.color);
+            this.cell.ChangeBGColor(this.newColor);
+        }
+
+        /// <summary>
+        /// Un-executes the command.
+        /// </summary>
+        public void UnExecute()
+        {
+            this.cell.ChangeBGColor(this.prevColor);
         }
     }
 }

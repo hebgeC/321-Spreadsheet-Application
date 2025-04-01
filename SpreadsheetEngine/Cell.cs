@@ -10,7 +10,7 @@
     public abstract class Cell : INotifyPropertyChanged
     {
         /// <summary>
-        /// text stored in the cell.
+        /// newText stored in the cell.
         /// </summary>
         protected internal string text; // NOTE assignment says to use 'protected' so i neeed to supress warning
 
@@ -30,7 +30,7 @@
         protected internal int columnIndex;
 
         /// <summary>
-        /// bacjground color field.
+        /// bacjground newColor field.
         /// </summary>
         protected internal uint bgColor;
 
@@ -105,7 +105,7 @@
         }
 
         /// <summary>
-        /// Gets or sets background color.
+        /// Gets or sets background newColor.
         /// </summary>
         public uint BGColor
         {
@@ -126,9 +126,9 @@
         }
 
         /// <summary>
-        /// changed the color of the cell.
+        /// changed the newColor of the cell.
         /// </summary>
-        /// <param name="color">color to change cell to.</param>
+        /// <param name="color">newColor to change cell to.</param>
         public void ChangeBGColor(uint color)
         {
             this.BGColor = color;
