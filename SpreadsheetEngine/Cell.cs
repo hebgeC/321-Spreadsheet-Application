@@ -1,6 +1,7 @@
 ﻿namespace SpreadsheetEngine
 {
     using System.ComponentModel;
+    using System.Formats.Asn1;
     using System.Threading.Tasks.Sources;
 
     /// <summary>
@@ -29,12 +30,18 @@
         protected internal int columnIndex;
 
         /// <summary>
+        /// bacjground color field.
+        /// </summary>
+        protected internal uint bgColor;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="Cell"/> class.
         /// </summary>
         public Cell()
         {
             this.text = string.Empty;
             this.value = string.Empty;
+            this.BGColor = 0xFFFFFFFF;
         }
 
         /// <summary>
@@ -95,6 +102,36 @@
         public string Value
         {
             get { return this.value; }
+        }
+
+        /// <summary>
+        /// Gets or sets background color.
+        /// </summary>
+        public uint BGColor
+        {
+            get
+            {
+                return this.bgColor;
+            }
+
+            set
+            {
+                if (this.bgColor != value)
+                {
+                    this.bgColor = value;
+
+                    this.PropertyChanged(this, new PropertyChangedEventArgs($"{nameof(this.BGColor)}"));
+                }
+            }
+        }
+
+        /// <summary>
+        /// changed the color of the cell.
+        /// </summary>
+        /// <param name="color">color to change cell to.</param>
+        public void ChangeBGColor(uint color)
+        {
+            this.BGColor = color;
         }
     }
 }

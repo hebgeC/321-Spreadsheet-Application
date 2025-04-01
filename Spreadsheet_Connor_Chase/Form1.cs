@@ -28,18 +28,24 @@ namespace Spreadsheet_Connor_Chase
             this.spreadsheet.CellPropertyChanged += this.Spreadsheet_CellPropertyChanged;
         }
 
-        /// <summary>
-        /// handler for property changes in spreadsheet.
-        /// </summary>
-        /// <param name="sender">sender.</param>
-        /// <param name="e">e.</param>
+        // ... other code ...
+
         private void Spreadsheet_CellPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            // when a cells value changes, it gets updated in the datagridview
+            // when a cells Text changes, it gets updated in the datagridview
             if (sender is Cell cell && e.PropertyName == "Text")
             {
                 DataGridViewRow row = this.dataGridView1.Rows[cell.RowIndex];
                 row.Cells[cell.ColumnIndex].Value = cell.Value;
+            }
+
+            // when a cells background color changed, update it in the datagridview
+            else if (sender is Cell && e.PropertyName == "BGColor")
+            {
+                cell = (Cell)sender;
+
+                DataGridViewRow row = this.dataGridView1.Rows[cell.RowIndex];
+                row.Cells[cell.ColumnIndex].Style.BackColor = Color.FromArgb((int)cell.BGColor);
             }
         }
 
@@ -149,6 +155,32 @@ namespace Spreadsheet_Connor_Chase
 
                 // populate all "A" cells
                 this.spreadsheet.GetCell(i, 0).Text = "=B" + (i + 1);
+            }
+        }
+
+        private void ChangeBackgroundColorButton_Click(object sender, EventArgs e)
+        {
+            ColorDialog MyDialog = new ColorDialog();
+            MyDialog.AllowFullOpen = false;
+
+            DataGridViewSelectedCellCollection selectedCells = this.dataGridView1.SelectedCells;
+
+            // sets the initial color select to the default color
+            MyDialog.Color = Color.FromArgb(unchecked((int)0xFFFFFFFF));
+
+            if (MyDialog.ShowDialog() == DialogResult.OK)
+            {
+                foreach (DataGridViewCell cell in selectedCells)
+                {
+                    int rowIndex = cell.RowIndex;
+                    int columnIndex = cell.ColumnIndex;
+
+                    this.spreadsheet.GetCell(rowIndex, columnIndex).BGColor = (uint)MyDialog.Color.ToArgb();
+
+                    ChangeCellBGColorCommand command(cell);
+
+                    this.spreadsheet.EnqueueCommand();
+                }
             }
         }
     }

@@ -30,6 +30,7 @@
         {
             dataGridView1 = new DataGridView();
             Demo = new Button();
+            ChangeBackgroundColorButton = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -59,11 +60,23 @@
             Demo.UseVisualStyleBackColor = true;
             Demo.Click += Demo_Click;
             // 
+            // ChangeBackgroundColorButton
+            // 
+            ChangeBackgroundColorButton.Dock = DockStyle.Top;
+            ChangeBackgroundColorButton.Location = new Point(0, 0);
+            ChangeBackgroundColorButton.Name = "ChangeBackgroundColorButton";
+            ChangeBackgroundColorButton.Size = new Size(800, 34);
+            ChangeBackgroundColorButton.TabIndex = 2;
+            ChangeBackgroundColorButton.Text = "Change Background Color";
+            ChangeBackgroundColorButton.UseVisualStyleBackColor = true;
+            ChangeBackgroundColorButton.Click += ChangeBackgroundColorButton_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(ChangeBackgroundColorButton);
             Controls.Add(Demo);
             Controls.Add(dataGridView1);
             Name = "Form1";
@@ -77,5 +90,6 @@
 
         private DataGridView dataGridView1;
         private Button Demo;
+        private Button ChangeBackgroundColorButton;
     }
 }
