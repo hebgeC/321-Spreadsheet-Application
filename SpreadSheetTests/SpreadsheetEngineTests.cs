@@ -180,5 +180,63 @@ namespace SpreadSheetEngineTests
 
             Assert.AreEqual(expectedVariableList, actualVariableList);
         }
+
+        /// <summary>
+        /// Tests the undo functionality of SpreadsheetInvoker.
+        /// </summary>
+        [Test]
+        public void TestUndo()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(5, 5);
+            SpreadSheetInvoker invoker = new SpreadSheetInvoker();
+            Cell testCell = spreadsheet.GetCell(1, 1);
+            ChangeCellTextCommand command = new ChangeCellTextCommand(testCell, "test!");
+
+            invoker.SetCommand(command);
+            invoker.ExecuteCommand();
+
+            invoker.Undo();
+
+            string resultCommandTitle = invoker.RedoCommandTitle;
+            bool resultUndoStackIsEmpty = invoker.IsUndoEmpty;
+            bool resultRedoStackIsEmpty = invoker.IsRedoEmpty;
+
+            string expectedCommandTitle = "cell text change";
+            bool expectedUndoStackIsEmpty = true;
+            bool expectedRedoStackIsEmpty = false;
+
+            Assert.AreEqual (expectedCommandTitle, resultCommandTitle);
+            Assert.AreEqual(resultUndoStackIsEmpty, expectedUndoStackIsEmpty);
+            Assert.AreEqual(resultRedoStackIsEmpty, expectedRedoStackIsEmpty);
+        }
+
+        /// <summary>
+        /// Tests the redo functionality of SpreadsheetInvoker.
+        /// </summary>
+        [Test]
+        public void TestRedo()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(5, 5);
+            SpreadSheetInvoker invoker = new SpreadSheetInvoker();
+            Cell testCell = spreadsheet.GetCell(1, 1);
+            ChangeCellTextCommand command = new ChangeCellTextCommand(testCell, "test!");
+
+            invoker.SetCommand(command);
+            invoker.ExecuteCommand();
+
+            invoker.Redo();
+
+            string resultCommandTitle = invoker.UndoCommandTitle;
+            bool resultUndoStackIsEmpty = invoker.IsUndoEmpty;
+            bool resultRedoStackIsEmpty = invoker.IsRedoEmpty;
+
+            string expectedCommandTitle = "cell text change";
+            bool expectedUndoStackIsEmpty = false;
+            bool expectedRedoStackIsEmpty = true;
+
+            Assert.AreEqual(expectedCommandTitle, resultCommandTitle);
+            Assert.AreEqual(resultUndoStackIsEmpty, expectedUndoStackIsEmpty);
+            Assert.AreEqual(resultRedoStackIsEmpty, expectedRedoStackIsEmpty);
+        }
     }
 }
