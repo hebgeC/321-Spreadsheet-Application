@@ -30,16 +30,19 @@ namespace Spreadsheet_Connor_Chase
             this.invoker = new SpreadSheetInvoker();
             this.invoker.PropertyChanged += this.SpreadsheetInvoker_PropertyChanged;
             this.spreadsheet.CellPropertyChanged += this.Spreadsheet_CellPropertyChanged;
+
+            this.UndoButton.Enabled = false;
+            this.RedoButton.Enabled = false;
         }
 
         private void SpreadsheetInvoker_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             // handle disabling/ enabling undo/redo buttons. handle setting button text with title command
-            if (sender is bool isEmpty)
+            if (sender is SpreadSheetInvoker inv)
             {
                 if (e.PropertyName == "IsUndoEmpty")
                 {
-                    if (isEmpty)
+                    if (inv.IsUndoEmpty)
                     {
                         this.UndoButton.Enabled = false;
                     }
@@ -51,7 +54,7 @@ namespace Spreadsheet_Connor_Chase
 
                 if (e.PropertyName == "IsRedoEmpty")
                 {
-                    if (isEmpty)
+                    if (inv.IsRedoEmpty)
                     {
                         this.RedoButton.Enabled = false;
                     }
@@ -60,17 +63,15 @@ namespace Spreadsheet_Connor_Chase
                         this.RedoButton.Enabled = true;
                     }
                 }
-            }
-            else if (sender is string title)
-            {
+
                 if (e.PropertyName == "UndoCommandTitle")
                 {
-
+                    this.UndoButton.Text = $"Undo {inv.UndoCommandTitle}";
                 }
 
                 if (e.PropertyName == "RedoCommandTitle")
                 {
-
+                    this.RedoButton.Text = $"Redo {inv.RedoCommandTitle}";
                 }
             }
         }

@@ -63,7 +63,7 @@
             // 
             // ChangeBackgroundColorButton
             // 
-            ChangeBackgroundColorButton.Location = new Point(150, 0);
+            ChangeBackgroundColorButton.Location = new Point(410, -1);
             ChangeBackgroundColorButton.Margin = new Padding(0);
             ChangeBackgroundColorButton.Name = "ChangeBackgroundColorButton";
             ChangeBackgroundColorButton.Size = new Size(250, 34);
@@ -77,7 +77,7 @@
             UndoButton.Location = new Point(0, 0);
             UndoButton.Margin = new Padding(0);
             UndoButton.Name = "UndoButton";
-            UndoButton.Size = new Size(75, 34);
+            UndoButton.Size = new Size(185, 34);
             UndoButton.TabIndex = 3;
             UndoButton.Text = "Undo";
             UndoButton.UseVisualStyleBackColor = true;
@@ -85,10 +85,10 @@
             // 
             // RedoButton
             // 
-            RedoButton.Location = new Point(75, 0);
+            RedoButton.Location = new Point(185, 0);
             RedoButton.Margin = new Padding(0);
             RedoButton.Name = "RedoButton";
-            RedoButton.Size = new Size(75, 34);
+            RedoButton.Size = new Size(225, 34);
             RedoButton.TabIndex = 4;
             RedoButton.Text = "Redo";
             RedoButton.UseVisualStyleBackColor = true;

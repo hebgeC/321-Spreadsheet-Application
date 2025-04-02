@@ -119,6 +119,7 @@
         public void SetCommand(ICommand command)
         {
             this.undo.Push(command);
+            this.UpdateProps();
         }
 
         /// <summary>
@@ -140,24 +141,9 @@
                 ICommand command = this.undo.Pop();
                 this.redo.Push(command);
                 command.UnExecute();
-
-                this.isRedoEmpty = false;
-                this.RedoCommandTitle = command.Title;
-
-                if (this.undo.Count == 0)
-                {
-                    this.IsUndoEmpty = true;
-                }
-
-                if (this.isUndoEmpty == false)
-                {
-                    this.UndoCommandTitle = this.undo.Peek().Title;
-                }
             }
-            else
-            {
-                this.isUndoEmpty = true;
-            }
+
+            this.UpdateProps();
         }
 
         /// <summary>
@@ -170,23 +156,33 @@
                 ICommand command = this.redo.Pop();
                 this.undo.Push(command);
                 command.Execute();
+            }
 
-                this.isUndoEmpty = false;
-                this.UndoCommandTitle = command.Title;
+            this.UpdateProps();
+        }
 
-                if (this.redo.Count == 0)
-                {
-                    this.IsRedoEmpty = true;
-                }
-
-                if (this.isRedoEmpty == false)
-                {
-                    this.RedoCommandTitle = this.redo.Peek().Title;
-                }
+        private void UpdateProps()
+        {
+            if (this.undo.Count > 0)
+            {
+                this.IsUndoEmpty = false;
+                this.UndoCommandTitle = this.undo.Peek().Title;
             }
             else
             {
-                this.isRedoEmpty = true;
+                this.IsUndoEmpty = true;
+                this.UndoCommandTitle = string.Empty;
+            }
+
+            if (this.redo.Count > 0)
+            {
+                this.IsRedoEmpty = false;
+                this.RedoCommandTitle = this.redo.Peek().Title;
+            }
+            else
+            {
+                this.IsRedoEmpty = true;
+                this.RedoCommandTitle = string.Empty;
             }
         }
     }
