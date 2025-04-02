@@ -24,6 +24,8 @@ namespace SpreadsheetEngine
         private Dictionary<Cell, HashSet<Cell>> dependents; // each key (cell) is paired with a list of cells that depend upon the key
         private Dictionary<Cell, HashSet<Cell>> dependencies; // each key (cell) is paired with a list of cells that the key depends on
 
+        //public Queue<ICommand> CommandQueue { get; private set; }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
         /// </summary>
@@ -37,6 +39,7 @@ namespace SpreadsheetEngine
             }
 
             this.grid = new Cell[rows, columns];
+            //this.CommandQueue = new Queue<ICommand>();
 
             for (int i = 0; i < rows; i++)
             {
@@ -45,7 +48,7 @@ namespace SpreadsheetEngine
                     this.grid[i, j] = new TextCell(i, j);
                     this.grid[i, j].rowIndex = i;
                     this.grid[i, j].columnIndex = j;
-                    this.grid[i, j].PropertyChanged += this.Cell_PropertyChanged;
+                    this.grid[i, j].PropertyChanged += this.Cell_PropertyChangedHandler; // each cell in the grid subscribes to the cell event handler
                 }
             }
 
@@ -154,7 +157,7 @@ namespace SpreadsheetEngine
         }
 
         /// <summary>
-        /// defiens what to do in the event an assignment reference changes.
+        /// defines what to do in the event an assignment reference changes.
         /// </summary>
         /// <param name="sender">object who fired event.</param>
         /// <param name="e">event arguments.</param>
@@ -168,6 +171,7 @@ namespace SpreadsheetEngine
                 // this way we are not searching through every cell for dependancies
                 foreach (Cell dependant in this.dependents[cell])
                 {
+                    // we unsubscribe from the event handler because when the newText property is changed, the necessary references will be made again
                     dependant.PropertyChanged -= this.AssignmentRef_PropertyChanged;
                     dependant.Text = cell.Text;
                 }
@@ -179,7 +183,7 @@ namespace SpreadsheetEngine
         /// </summary>
         /// <param name="sender">sender.</param>
         /// <param name="e">e.</param>
-        private void Cell_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void Cell_PropertyChangedHandler(object? sender, PropertyChangedEventArgs e)
         {
             if (sender is Cell cell && e.PropertyName == "Text")
             {
@@ -200,6 +204,10 @@ namespace SpreadsheetEngine
                 }
 
                 this.grid[cell.RowIndex, cell.columnIndex].value = cell.Value;
+            }
+            else if (sender is Cell && e.PropertyName == "BGColor")
+            {
+                cell = (Cell)sender;
             }
 
             this.CellPropertyChanged?.Invoke(sender, e);

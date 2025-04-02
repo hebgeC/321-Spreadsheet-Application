@@ -1,6 +1,7 @@
 ﻿namespace SpreadsheetEngine
 {
     using System.ComponentModel;
+    using System.Formats.Asn1;
     using System.Threading.Tasks.Sources;
 
     /// <summary>
@@ -9,7 +10,7 @@
     public abstract class Cell : INotifyPropertyChanged
     {
         /// <summary>
-        /// text stored in the cell.
+        /// newText stored in the cell.
         /// </summary>
         protected internal string text; // NOTE assignment says to use 'protected' so i neeed to supress warning
 
@@ -29,12 +30,18 @@
         protected internal int columnIndex;
 
         /// <summary>
+        /// bacjground newColor field.
+        /// </summary>
+        protected internal uint bgColor;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="Cell"/> class.
         /// </summary>
         public Cell()
         {
             this.text = string.Empty;
             this.value = string.Empty;
+            this.BGColor = 0xFFFFFFFF;
         }
 
         /// <summary>
@@ -84,7 +91,7 @@
                     // call PropertyChanged whenever this property is updated
                     this.PropertyChanged(this, new PropertyChangedEventArgs(nameof(this.Text)));
 
-                                                                             // ^^-passing in the property name
+                    // ^^-passing in the property name
                 }
             }
         }
@@ -95,6 +102,36 @@
         public string Value
         {
             get { return this.value; }
+        }
+
+        /// <summary>
+        /// Gets or sets background newColor.
+        /// </summary>
+        public uint BGColor
+        {
+            get
+            {
+                return this.bgColor;
+            }
+
+            set
+            {
+                if (this.bgColor != value)
+                {
+                    this.bgColor = value;
+
+                    this.PropertyChanged(this, new PropertyChangedEventArgs($"{nameof(this.BGColor)}"));
+                }
+            }
+        }
+
+        /// <summary>
+        /// changed the newColor of the cell.
+        /// </summary>
+        /// <param name="color">newColor to change cell to.</param>
+        public void ChangeBGColor(uint color)
+        {
+            this.BGColor = color;
         }
     }
 }
