@@ -31,8 +31,8 @@ namespace Spreadsheet_Connor_Chase
             this.invoker.PropertyChanged += this.SpreadsheetInvoker_PropertyChanged;
             this.spreadsheet.CellPropertyChanged += this.Spreadsheet_CellPropertyChanged;
 
-            this.UndoButton.Enabled = false;
-            this.RedoButton.Enabled = false;
+            this.undoToolStripMenuItem.Enabled = false;
+            this.redoToolStripMenuItem.Enabled = false;
         }
 
         private void SpreadsheetInvoker_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -44,11 +44,11 @@ namespace Spreadsheet_Connor_Chase
                 {
                     if (inv.IsUndoEmpty)
                     {
-                        this.UndoButton.Enabled = false;
+                        this.undoToolStripMenuItem.Enabled = false;
                     }
                     else
                     {
-                        this.UndoButton.Enabled = true;
+                        this.undoToolStripMenuItem.Enabled = true;
                     }
                 }
 
@@ -56,22 +56,22 @@ namespace Spreadsheet_Connor_Chase
                 {
                     if (inv.IsRedoEmpty)
                     {
-                        this.RedoButton.Enabled = false;
+                        this.redoToolStripMenuItem.Enabled = false;
                     }
                     else
                     {
-                        this.RedoButton.Enabled = true;
+                        this.redoToolStripMenuItem.Enabled = true;
                     }
                 }
 
                 if (e.PropertyName == "UndoCommandTitle")
                 {
-                    this.UndoButton.Text = $"Undo {inv.UndoCommandTitle}";
+                    this.undoToolStripMenuItem.Text = $"Undo {inv.UndoCommandTitle}";
                 }
 
                 if (e.PropertyName == "RedoCommandTitle")
                 {
-                    this.RedoButton.Text = $"Redo {inv.RedoCommandTitle}";
+                    this.redoToolStripMenuItem.Text = $"Redo {inv.RedoCommandTitle}";
                 }
             }
         }
@@ -207,7 +207,21 @@ namespace Spreadsheet_Connor_Chase
             }
         }
 
-        private void ChangeBackgroundColorButton_Click(object sender, EventArgs e)
+        private void editToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+        }
+
+        private void undoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            this.invoker.Undo();
+        }
+
+        private void redoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            this.invoker.Redo();
+        }
+
+        private void changeBackgroundColorToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ColorDialog MyDialog = new ColorDialog();
             MyDialog.AllowFullOpen = false;
@@ -232,16 +246,6 @@ namespace Spreadsheet_Connor_Chase
                 this.invoker.SetCommand(command);
                 this.invoker.ExecuteCommand();
             }
-        }
-
-        private void RedoButton_Click(object sender, EventArgs e)
-        {
-            this.invoker.Redo();
-        }
-
-        private void UndoButton_Click(object sender, EventArgs e)
-        {
-            this.invoker.Undo();
         }
     }
 }
