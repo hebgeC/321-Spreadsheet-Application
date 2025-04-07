@@ -119,6 +119,7 @@ namespace Spreadsheet_Connor_Chase
             Cell internalCell = this.spreadsheet.GetCell(rowIndex, columnIndex);
             ChangeCellTextCommand command = new ChangeCellTextCommand(internalCell, inputValue);
             this.invoker.SetCommand(command);
+            this.invoker.AddUndo(command);
             this.invoker.ExecuteCommand();
             var internalCellValue = this.spreadsheet.GetCell(rowIndex, columnIndex).Value;
             this.dataGridView1.Rows[rowIndex].Cells[columnIndex].Value = internalCellValue;
@@ -244,8 +245,29 @@ namespace Spreadsheet_Connor_Chase
 
                 ChangeCellBGColorCommand command = new ChangeCellBGColorCommand(internalCells, (uint)MyDialog.Color.ToArgb());
                 this.invoker.SetCommand(command);
+                this.invoker.AddUndo(command);
                 this.invoker.ExecuteCommand();
             }
+        }
+
+        /// <summary>
+        /// button for loading a spreadsheet.
+        /// </summary>
+        /// <param name="sender">sender.</param>
+        /// <param name="e">event args.</param>
+        private void loadToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        /// <summary>
+        /// button for saving a spreadsheet.
+        /// </summary>
+        /// <param name="sender">sender.</param>
+        /// <param name="e">event args.</param>
+        private void saveToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

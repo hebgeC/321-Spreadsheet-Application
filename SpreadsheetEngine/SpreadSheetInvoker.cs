@@ -15,6 +15,7 @@
     {
         private Stack<ICommand> undo = new Stack<ICommand>();
         private Stack<ICommand> redo = new Stack<ICommand>();
+        private ICommand staticCommand; // command that shouldn't undo/ redo.
         private bool isUndoEmpty = true;
         private bool isRedoEmpty = true;
         private string undoCommandTitle;
@@ -118,8 +119,7 @@
         /// <param name="command">command.</param>
         public void SetCommand(ICommand command)
         {
-            this.undo.Push(command);
-            this.UpdateProps();
+            this.staticCommand = command;
         }
 
         /// <summary>
@@ -129,7 +129,6 @@
         public void ExecuteCommand()
         {
             this.undo.Peek().Execute();
-            this.redo.Clear();
             this.UpdateProps();
         }
 
@@ -160,6 +159,13 @@
                 command.Execute();
             }
 
+            this.UpdateProps();
+        }
+
+        public void AddUndo(ICommand command)
+        {
+            this.undo.Push(command);
+            this.redo.Clear();
             this.UpdateProps();
         }
 
