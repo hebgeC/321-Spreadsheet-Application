@@ -122,7 +122,16 @@ namespace SpreadsheetEngine
 
                 foreach (Cell dependant in this.dependents[cell])
                 {
-                    ExpressionTree expression = new ExpressionTree(dependant.Text.Substring(1));
+                    ExpressionTree expression = new ExpressionTree("empty");
+
+                    if (dependant.Text.Length > 0)
+                    {
+                        expression = new ExpressionTree(dependant.Text.Substring(1));
+                    }
+                    else
+                    {
+                        expression = new ExpressionTree("00");
+                    }
 
                     List<string> variableList = expression.GetVariableList();
 

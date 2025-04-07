@@ -129,6 +129,8 @@
         public void ExecuteCommand()
         {
             this.undo.Peek().Execute();
+            this.redo.Clear();
+            this.UpdateProps();
         }
 
         /// <summary>
