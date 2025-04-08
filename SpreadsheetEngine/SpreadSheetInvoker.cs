@@ -128,6 +128,13 @@
         /// <param name="spreadsheet">reference to spreadsheet.</param>
         public void ExecuteCommand()
         {
+            if (this.staticCommand != null)
+            {
+                this.staticCommand.Execute();
+                this.staticCommand = null;
+                return;
+            }
+
             this.undo.Peek().Execute();
             this.UpdateProps();
         }

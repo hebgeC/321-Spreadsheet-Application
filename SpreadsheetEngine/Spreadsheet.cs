@@ -24,8 +24,6 @@ namespace SpreadsheetEngine
         private Dictionary<Cell, HashSet<Cell>> dependents; // each key (cell) is paired with a list of cells that depend upon the key
         private Dictionary<Cell, HashSet<Cell>> dependencies; // each key (cell) is paired with a list of cells that the key depends on
 
-        //public Queue<ICommand> CommandQueue { get; private set; }
-
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
         /// </summary>
@@ -39,7 +37,6 @@ namespace SpreadsheetEngine
             }
 
             this.grid = new Cell[rows, columns];
-            //this.CommandQueue = new Queue<ICommand>();
 
             for (int i = 0; i < rows; i++)
             {
@@ -104,6 +101,11 @@ namespace SpreadsheetEngine
             return this.grid[rowIndex, columnIndex];
         }
 
+        public void Save(FileStream fs)
+        {
+            XmlSaver.Save(this.grid, fs);
+        }
+        
         /// <summary>
         /// defines what to do in the event an expression reference changes.
         /// </summary>
@@ -213,10 +215,6 @@ namespace SpreadsheetEngine
                 }
 
                 this.grid[cell.RowIndex, cell.columnIndex].value = cell.Value;
-            }
-            else if (sender is Cell && e.PropertyName == "BGColor")
-            {
-                cell = (Cell)sender;
             }
 
             this.CellPropertyChanged?.Invoke(sender, e);

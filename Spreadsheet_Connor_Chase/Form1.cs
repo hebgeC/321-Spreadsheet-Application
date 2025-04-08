@@ -267,7 +267,19 @@ namespace Spreadsheet_Connor_Chase
         /// <param name="e">event args.</param>
         private void saveToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            // open file dialog
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            saveFileDialog.Filter = "XML Files (*.xml)|*.xml";
 
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                FileStream fs = new FileStream(saveFileDialog.FileName, FileMode.OpenOrCreate);
+                SaveSpreadsheetCommand command = new SaveSpreadsheetCommand(this.spreadsheet, fs);
+                this.invoker.SetCommand(command);
+                this.invoker.ExecuteCommand();
+
+                fs.Dispose();
+            }
         }
     }
 }
