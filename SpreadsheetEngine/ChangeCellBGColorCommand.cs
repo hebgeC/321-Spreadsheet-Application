@@ -42,11 +42,7 @@
                 this.cells.Add(cell);
                 this.newColor.Add(color);
 
-                if (cell.BGColor == 0)
-                {
-                    this.prevColor.Add(0xFFFFFFFF);
-                }
-                else
+                if (cell.BGColor != 0xFFFFFFFF)
                 {
                     this.prevColor.Add(cell.BGColor);
                 }

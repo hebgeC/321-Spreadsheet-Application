@@ -55,6 +55,7 @@
             this.ColumnIndex = columnIndex;
             this.text = string.Empty;
             this.value = string.Empty;
+            this.BGColor = 0xFFFFFFFF;
         }
 
         /// <summary>

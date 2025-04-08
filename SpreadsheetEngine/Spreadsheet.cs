@@ -105,7 +105,12 @@ namespace SpreadsheetEngine
         {
             XmlSaver.Save(this.grid, fs);
         }
-        
+
+        public void Load(FileStream fs)
+        {
+            XmlLoader.Load(this.grid, fs);
+        }
+
         /// <summary>
         /// defines what to do in the event an expression reference changes.
         /// </summary>
@@ -153,7 +158,8 @@ namespace SpreadsheetEngine
                         }
                         else
                         {
-                            throw new NotFiniteNumberException(); // not a number
+                            expression.SetVariable(variable, 0);
+                            //throw new NotFiniteNumberException(); // not a number
                         }
                     }
 
@@ -215,6 +221,11 @@ namespace SpreadsheetEngine
                 }
 
                 this.grid[cell.RowIndex, cell.columnIndex].value = cell.Value;
+            }
+            else if (sender is Cell cell2 && e.PropertyName == "BGColor")
+            {
+                this.grid[cell2.RowIndex, cell2.columnIndex].BGColor = cell2.BGColor;
+
             }
 
             this.CellPropertyChanged?.Invoke(sender, e);

@@ -35,7 +35,7 @@
 
             foreach (Cell cell in grid)
             {
-                if (cell.Text != string.Empty || cell.BGColor != 0)
+                if (cell.Text != string.Empty || cell.BGColor != 0xFFFFFFFF)
                 {
                     // writing sequence for each cell
                     writer.WriteStartElement("cell");
@@ -44,7 +44,7 @@
                     writer.WriteStartElement("text");
                     writer.WriteString(cell.Text);
                     writer.WriteEndElement();
-                    writer.WriteStartElement("bgcolor");
+                    writer.WriteStartElement("bgColor");
                     writer.WriteString(cell.BGColor.ToString("X8"));
                     writer.WriteEndElement();
                     writer.WriteEndElement();

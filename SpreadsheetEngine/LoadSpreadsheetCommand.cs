@@ -6,13 +6,16 @@
     using System.Text;
     using System.Threading.Tasks;
 
-    internal class LoadSpreadsheetCommand : ICommand
+    public class LoadSpreadsheetCommand : ICommand
     {
-        private Spreadsheet spreadsheet; // the spredsheet we want to load?
+        private Spreadsheet spreadsheet; // the spredsheet we want to load to
+        private FileStream fs;
 
-        public LoadSpreadsheetCommand(Spreadsheet spreadsheet)
+
+        public LoadSpreadsheetCommand(Spreadsheet spreadsheet, FileStream fs)
         {
             this.spreadsheet = spreadsheet;
+            this.fs = fs;
         }
 
         public string Title
@@ -25,12 +28,11 @@
 
         public void Execute()
         {
-            // call spreadsheet load method
+            this.spreadsheet.Load(this.fs);
         }
 
         public void UnExecute()
         {
-            // should not be an undo method
         }
     }
 }
