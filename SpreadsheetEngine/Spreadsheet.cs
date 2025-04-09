@@ -276,12 +276,15 @@ namespace SpreadsheetEngine
                     // update cell dependancies
                     this.dependents[refCell].Add(cell);
                     this.dependencies[cell].Add(refCell);
-
                     refCell.PropertyChanged += this.ExpressionRef_PropertyChanged;
                 }
                 else
                 {
-                    throw new NotFiniteNumberException(); // not a number
+                    this.dependents[refCell].Add(cell);
+                    this.dependencies[cell].Add(refCell);
+                    expression.SetVariable(variable, 0);
+                    refCell.PropertyChanged += this.ExpressionRef_PropertyChanged;
+                    //throw new NotFiniteNumberException(); // not a number
                 }
             }
 

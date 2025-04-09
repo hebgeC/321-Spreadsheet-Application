@@ -130,6 +130,13 @@
         {
             if (this.staticCommand != null)
             {
+                if (this.staticCommand.Title == "load")
+                {
+                    this.undo.Clear();
+                    this.redo.Clear();
+                    this.UpdateProps();
+                }
+
                 this.staticCommand.Execute();
                 this.staticCommand = null;
                 return;
@@ -169,6 +176,10 @@
             this.UpdateProps();
         }
 
+        /// <summary>
+        /// Add an undoable command to the stack.
+        /// </summary>
+        /// <param name="command">command.</param>
         public void AddUndo(ICommand command)
         {
             this.undo.Push(command);
@@ -176,6 +187,9 @@
             this.UpdateProps();
         }
 
+        /// <summary>
+        /// Update the properties of the undo and redo stacks.
+        /// </summary>
         private void UpdateProps()
         {
             if (this.undo.Count > 0)
