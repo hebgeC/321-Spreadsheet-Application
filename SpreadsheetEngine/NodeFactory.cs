@@ -4,6 +4,7 @@
     using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Reflection;
     using System.Reflection.Metadata;
     using System.Text;
     using System.Threading.Tasks;
@@ -43,6 +44,19 @@
             {
                 // return new operator node
                 return OperatorNodeFactory.CreateNode(term);
+            }
+
+            FindDerivedClasses<OperatorNode>(Assembly.GetExecutingAssembly());
+        }
+
+        private static void FindDerivedClasses<TBase>(Assembly assembly)
+        {
+            var derivedTypes = assembly.GetTypes()
+                .Where(type => type.IsClass && !type.IsAbstract && type.IsSubclassOf(typeof(TBase)));
+
+            foreach (var type in derivedTypes)
+            {
+                Console.WriteLine($"Found: {type.FullName}");
             }
         }
     }
