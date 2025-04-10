@@ -24,8 +24,6 @@ namespace SpreadsheetEngine
         private Dictionary<Cell, HashSet<Cell>> dependents; // each key (cell) is paired with a list of cells that depend upon the key
         private Dictionary<Cell, HashSet<Cell>> dependencies; // each key (cell) is paired with a list of cells that the key depends on
 
-        //public Queue<ICommand> CommandQueue { get; private set; }
-
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
         /// </summary>
@@ -39,7 +37,6 @@ namespace SpreadsheetEngine
             }
 
             this.grid = new Cell[rows, columns];
-            //this.CommandQueue = new Queue<ICommand>();
 
             for (int i = 0; i < rows; i++)
             {
@@ -104,6 +101,16 @@ namespace SpreadsheetEngine
             return this.grid[rowIndex, columnIndex];
         }
 
+        public void Save(FileStream fs)
+        {
+            XmlSaver.Save(this.grid, fs);
+        }
+
+        public void Load(FileStream fs)
+        {
+            XmlLoader.Load(this.grid, fs);
+        }
+
         /// <summary>
         /// defines what to do in the event an expression reference changes.
         /// </summary>
@@ -122,7 +129,16 @@ namespace SpreadsheetEngine
 
                 foreach (Cell dependant in this.dependents[cell])
                 {
-                    ExpressionTree expression = new ExpressionTree(dependant.Text.Substring(1));
+                    ExpressionTree expression = new ExpressionTree("empty");
+
+                    if (dependant.Text.Length > 0)
+                    {
+                        expression = new ExpressionTree(dependant.Text.Substring(1));
+                    }
+                    else
+                    {
+                        expression = new ExpressionTree("00");
+                    }
 
                     List<string> variableList = expression.GetVariableList();
 
@@ -142,7 +158,8 @@ namespace SpreadsheetEngine
                         }
                         else
                         {
-                            throw new NotFiniteNumberException(); // not a number
+                            expression.SetVariable(variable, 0);
+                            //throw new NotFiniteNumberException(); // not a number
                         }
                     }
 
@@ -205,9 +222,10 @@ namespace SpreadsheetEngine
 
                 this.grid[cell.RowIndex, cell.columnIndex].value = cell.Value;
             }
-            else if (sender is Cell && e.PropertyName == "BGColor")
+            else if (sender is Cell cell2 && e.PropertyName == "BGColor")
             {
-                cell = (Cell)sender;
+                this.grid[cell2.RowIndex, cell2.columnIndex].BGColor = cell2.BGColor;
+
             }
 
             this.CellPropertyChanged?.Invoke(sender, e);
@@ -258,12 +276,15 @@ namespace SpreadsheetEngine
                     // update cell dependancies
                     this.dependents[refCell].Add(cell);
                     this.dependencies[cell].Add(refCell);
-
                     refCell.PropertyChanged += this.ExpressionRef_PropertyChanged;
                 }
                 else
                 {
-                    throw new NotFiniteNumberException(); // not a number
+                    this.dependents[refCell].Add(cell);
+                    this.dependencies[cell].Add(refCell);
+                    expression.SetVariable(variable, 0);
+                    refCell.PropertyChanged += this.ExpressionRef_PropertyChanged;
+                    //throw new NotFiniteNumberException(); // not a number
                 }
             }
 

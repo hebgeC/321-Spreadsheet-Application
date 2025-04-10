@@ -8,6 +8,7 @@ namespace Spreadsheet_Connor_Chase
 {
     using System.ComponentModel;
     using System.Security.Cryptography;
+    using System.Windows.Forms;
     using SpreadsheetEngine;
     using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
@@ -119,6 +120,7 @@ namespace Spreadsheet_Connor_Chase
             Cell internalCell = this.spreadsheet.GetCell(rowIndex, columnIndex);
             ChangeCellTextCommand command = new ChangeCellTextCommand(internalCell, inputValue);
             this.invoker.SetCommand(command);
+            this.invoker.AddUndo(command);
             this.invoker.ExecuteCommand();
             var internalCellValue = this.spreadsheet.GetCell(rowIndex, columnIndex).Value;
             this.dataGridView1.Rows[rowIndex].Cells[columnIndex].Value = internalCellValue;
@@ -244,7 +246,48 @@ namespace Spreadsheet_Connor_Chase
 
                 ChangeCellBGColorCommand command = new ChangeCellBGColorCommand(internalCells, (uint)MyDialog.Color.ToArgb());
                 this.invoker.SetCommand(command);
+                this.invoker.AddUndo(command);
                 this.invoker.ExecuteCommand();
+            }
+        }
+
+        /// <summary>
+        /// button for loading a spreadsheet.
+        /// </summary>
+        /// <param name="sender">sender.</param>
+        /// <param name="e">event args.</param>
+        private void loadToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+            openFileDialog.Filter = "XML Files (*.xml)|*.xml";
+
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                FileStream fs = new FileStream(openFileDialog.FileName, FileMode.Open);
+                LoadSpreadsheetCommand command = new LoadSpreadsheetCommand(this.spreadsheet, fs);
+                this.invoker.SetCommand(command);
+                this.invoker.ExecuteCommand();
+                fs.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// button for saving a spreadsheet.
+        /// </summary>
+        /// <param name="sender">sender.</param>
+        /// <param name="e">event args.</param>
+        private void saveToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            saveFileDialog.Filter = "XML Files (*.xml)|*.xml";
+
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                FileStream fs = new FileStream(saveFileDialog.FileName, FileMode.OpenOrCreate);
+                SaveSpreadsheetCommand command = new SaveSpreadsheetCommand(this.spreadsheet, fs);
+                this.invoker.SetCommand(command);
+                this.invoker.ExecuteCommand();
+                fs.Dispose();
             }
         }
     }

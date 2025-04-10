@@ -193,6 +193,7 @@ namespace SpreadSheetEngineTests
             ChangeCellTextCommand command = new ChangeCellTextCommand(testCell, "test!");
 
             invoker.SetCommand(command);
+            invoker.AddUndo(command);
             invoker.ExecuteCommand();
 
             invoker.Undo();
@@ -222,6 +223,7 @@ namespace SpreadSheetEngineTests
             ChangeCellTextCommand command = new ChangeCellTextCommand(testCell, "test!");
 
             invoker.SetCommand(command);
+            invoker.AddUndo(command);
             invoker.ExecuteCommand();
 
             invoker.Redo();
