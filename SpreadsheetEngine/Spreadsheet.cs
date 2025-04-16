@@ -145,10 +145,7 @@ namespace SpreadsheetEngine
                     foreach (string variable in variableList)
                     {
                         // get value of cell. (e.g. 'B2')
-                        specifiedColumn = char.ToUpper(variable[0]) - 'A';
-                        specifiedRow = Convert.ToInt32(variable.Substring(1)) - 1;
-
-                        refCell = this.GetCell(specifiedRow, specifiedColumn);
+                        refCell = this.GetCellFromReference(variable);
                         refCellContent = refCell.value;
 
                         if (double.TryParse(refCellContent, out double number))
@@ -238,9 +235,6 @@ namespace SpreadsheetEngine
         /// <exception cref="NotFiniteNumberException">not a number.</exception>
         private void HandleExpression(Cell cell)
         {
-            int specifiedColumn;
-            int specifiedRow;
-
             Cell refCell;
             string refCellContent;
 
@@ -262,10 +256,7 @@ namespace SpreadsheetEngine
             foreach (string variable in variableList)
             {
                 // get value of cell. (e.g. 'B2')
-                specifiedColumn = char.ToUpper(variable[0]) - 'A';
-                specifiedRow = Convert.ToInt32(variable.Substring(1)) - 1;
-
-                refCell = this.GetCell(specifiedRow, specifiedColumn);
+                refCell = this.GetCellFromReference(variable);
                 refCellContent = refCell.value;
 
                 if (double.TryParse(refCellContent, out double number))
@@ -292,6 +283,20 @@ namespace SpreadsheetEngine
             double value = expression.Evaluate();
 
             cell.value = value.ToString();
+        }
+
+        /// <summary>
+        /// Gets the cell from the reference.
+        /// </summary>
+        /// <param name="specifiedColumn">ref col.</param>
+        /// <param name="specifiedRow">ref row.</param>
+        /// <param name="refCell">cell being referenced.</param>
+        /// <param name="variable">variable containing reference.</param>
+        private Cell GetCellFromReference(string variable)
+        {
+            int specifiedColumn = char.ToUpper(variable[0]) - 'A';
+            int specifiedRow = Convert.ToInt32(variable.Substring(1)) - 1;
+            return this.GetCell(specifiedRow, specifiedColumn);
         }
 
         /// <summary>
