@@ -13,6 +13,7 @@ namespace SpreadsheetEngine
     using System.Linq.Expressions;
     using System.Runtime.CompilerServices;
     using System.Text;
+    using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
     /// <summary>
@@ -202,13 +203,13 @@ namespace SpreadsheetEngine
             if (sender is Cell cell && e.PropertyName == "Text")
             {
                 // formula is a simple cell assignment
-                if (cell.Text.StartsWith("=") && cell.Text.Length <= 4 && cell.Text.Length > 1)
+                if (Regex.IsMatch(cell.Text, @"^=[A-Z]+[1-9][0-9]*$"))
                 {
                     this.HandleAssignment(cell);
                 }
 
                 // formula is expression
-                else if (cell.Text.StartsWith("=") && cell.Text.Length >= 4)
+                else if (cell.Text.StartsWith("="))
                 {
                     this.HandleExpression(cell);
                 }
@@ -305,21 +306,13 @@ namespace SpreadsheetEngine
         /// <param name="cell">cell containing assignment formula.</param>
         private void HandleAssignment(Cell cell)
         {
-            int specifiedColumn;
-            int specifiedRow;
-
             Cell refCell;
             string refCellContent;
 
-            specifiedColumn = char.ToUpper(cell.Text[1]) - 'A';
-            specifiedRow = Convert.ToInt32(cell.Text[2..]) - 1;
-
             // pull value from specified cell and put in current cell
-            refCell = this.GetCell(specifiedRow, specifiedColumn);
+            refCell = this.GetCellFromReference(cell.Text);
             refCell.PropertyChanged += this.AssignmentRef_PropertyChanged;
-            refCellContent = refCell.value;
-
-            cell.value = refCellContent;
+            cell.value = refCell.value;
 
             // cell depends on refCell
             // cell is added to list of cells that depend on refcell
