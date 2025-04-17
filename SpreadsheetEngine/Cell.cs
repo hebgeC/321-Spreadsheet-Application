@@ -85,7 +85,7 @@
 
             set
             {
-                if (value != this.text) // make sure the vaule has actually changed.
+                if (value != this.text) // make sure the value has actually changed.
                 {
                     this.text = value;
 
@@ -102,7 +102,20 @@
         /// </summary>
         public string Value
         {
-            get { return this.value; }
+            get
+            {
+               return this.value;
+            }
+
+            internal set
+            {
+                if (value != this.value)
+                {
+                    this.value = value;
+
+                    this.PropertyChanged(this, new PropertyChangedEventArgs(nameof(this.Value)));
+                }
+            }
         }
 
         /// <summary>

@@ -12,6 +12,7 @@ namespace SpreadsheetEngine
     using System.Linq;
     using System.Linq.Expressions;
     using System.Runtime.CompilerServices;
+    using System.Runtime.Intrinsics.Arm;
     using System.Text;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
@@ -102,11 +103,19 @@ namespace SpreadsheetEngine
             return this.grid[rowIndex, columnIndex];
         }
 
+        /// <summary>
+        /// Save spreadsheet to XML file.
+        /// </summary>
+        /// <param name="fs">filestream.</param>
         public void Save(FileStream fs)
         {
             XmlSaver.Save(this.grid, fs);
         }
 
+        /// <summary>
+        /// Load spreadsheet from XML file.
+        /// </summary>
+        /// <param name="fs">filestream.</param>
         public void Load(FileStream fs)
         {
             XmlLoader.Load(this.grid, fs);
@@ -118,55 +127,57 @@ namespace SpreadsheetEngine
         /// <param name="sender">the object that fired the event.</param>
         /// <param name="e">event arguments.</param>
         /// <exception cref="NotFiniteNumberException">Not A Number.</exception>
-        private void ExpressionRef_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void OnExpressionRef_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (sender is Cell cell && e.PropertyName == "Text")
+            if (sender is Cell cell)
             {
-                int specifiedColumn;
-                int specifiedRow;
-
-                Cell refCell;
-                string refCellContent;
-
-                foreach (Cell dependant in this.dependents[cell])
+                if (e.PropertyName == "Text")
                 {
-                    ExpressionTree expression = new ExpressionTree("empty");
+                    Cell refCell;
+                    string refCellContent;
 
-                    if (dependant.Text.Length > 0)
+                    foreach (Cell dependant in this.dependents[cell])
                     {
-                        expression = new ExpressionTree(dependant.Text.Substring(1));
-                    }
-                    else
-                    {
-                        expression = new ExpressionTree("00");
-                    }
+                        ExpressionTree expression = new ExpressionTree("empty");
 
-                    List<string> variableList = expression.GetVariableList();
-
-                    foreach (string variable in variableList)
-                    {
-                        // get value of cell. (e.g. 'B2')
-                        refCell = this.GetCellFromReference(variable);
-                        refCellContent = refCell.value;
-
-                        if (double.TryParse(refCellContent, out double number))
+                        if (dependant.Text.Length > 0)
                         {
-                            // set the value of the varialbe
-                            expression.SetVariable(variable, number);
+                            expression = new ExpressionTree(dependant.Text.Substring(1));
                         }
                         else
                         {
-                            expression.SetVariable(variable, 0);
-                            //throw new NotFiniteNumberException(); // not a number
+                            expression = new ExpressionTree("00");
                         }
+
+                        List<string> variableList = expression.GetVariableList();
+
+                        foreach (string variable in variableList)
+                        {
+                            // get value of cell. (e.g. 'B2')
+                            refCell = this.GetCellFromReference(variable);
+                            refCellContent = refCell.Value;
+
+                            if (double.TryParse(refCellContent, out double number))
+                            {
+                                // set the value of the varialbe
+                                expression.SetVariable(variable, number);
+                            }
+                            else
+                            {
+                                expression.SetVariable(variable, 0);
+                            }
+                        }
+
+                        // set the value of the cell to the evaluated expression
+                        double value = expression.Evaluate();
+                        dependant.Value = value.ToString();
+
+                        this.CellPropertyChanged?.Invoke(dependant, e);
                     }
-
-                    // set the value of the cell to the evaluated expression
-                    double value = expression.Evaluate();
-
-                    dependant.value = value.ToString();
-
-                    this.CellPropertyChanged?.Invoke(dependant, e);
+                }
+                else if (e.PropertyName == "Value")
+                {
+                    this.UpdateDependents(cell);
                 }
             }
         }
@@ -176,19 +187,23 @@ namespace SpreadsheetEngine
         /// </summary>
         /// <param name="sender">object who fired event.</param>
         /// <param name="e">event arguments.</param>
-        private void AssignmentRef_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void OnAssignmentRef_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (sender is Cell cell && e.PropertyName == "Text")
+            if (sender is Cell cell)
             {
-                // sender is the referenced cell.
-
-                // get cells that depend on sender
-                // this way we are not searching through every cell for dependancies
-                foreach (Cell dependant in this.dependents[cell])
+                // sender is the referenced cell
+                if (e.PropertyName == "Text")
                 {
-                    // we unsubscribe from the event handler because when the newText property is changed, the necessary references will be made again
-                    dependant.PropertyChanged -= this.AssignmentRef_PropertyChanged;
-                    dependant.Text = cell.Text;
+                    foreach (Cell dependant in this.dependents[cell]) // get cells that depend on sender
+                    {
+                        // we unsubscribe from the event handler because when the new Text property is changed, the necessary references will be made again
+                        dependant.PropertyChanged -= this.OnAssignmentRef_PropertyChanged;
+                        dependant.Text = cell.Text;
+                    }
+                }
+                else if (e.PropertyName == "Value") // sender is the referenced cell
+                {
+                    this.UpdateDependents(cell);
                 }
             }
         }
@@ -200,33 +215,44 @@ namespace SpreadsheetEngine
         /// <param name="e">e.</param>
         private void Cell_PropertyChangedHandler(object? sender, PropertyChangedEventArgs e)
         {
-            if (sender is Cell cell && e.PropertyName == "Text")
+            if (sender is Cell cell)
             {
-                // formula is a simple cell assignment
-                if (Regex.IsMatch(cell.Text, @"^=[A-Z]+[1-9][0-9]*$"))
+                if (e.PropertyName == "Text")
                 {
-                    this.HandleAssignment(cell);
+                    // formula is a simple cell assignment
+                    if (Regex.IsMatch(cell.Text, @"^=[A-Z]+[1-9]*$") || Regex.IsMatch(cell.Text, @"^=[a-z]+[1-9]*$"))
+                    {
+                        this.HandleAssignment(cell);
+                    }
+
+                    // formula is expression
+                    else if (cell.Text.StartsWith("="))
+                    {
+                        this.HandleExpression(cell);
+                    }
+                    else
+                    {
+                        cell.Value = cell.Text;
+                    }
+
+                    this.grid[cell.RowIndex, cell.ColumnIndex].Value = cell.Value;
+                }
+                else if (e.PropertyName == "BGColor")
+                {
+                    this.grid[cell.RowIndex, cell.ColumnIndex].BGColor = cell.BGColor;
                 }
 
-                // formula is expression
-                else if (cell.Text.StartsWith("="))
-                {
-                    this.HandleExpression(cell);
-                }
-                else
-                {
-                    cell.value = cell.Text;
-                }
-
-                this.grid[cell.RowIndex, cell.columnIndex].value = cell.Value;
+                this.CellPropertyChanged?.Invoke(sender, e);
             }
-            else if (sender is Cell cell2 && e.PropertyName == "BGColor")
+        }
+
+        private void UpdateDependents(Cell cell)
+        {
+            // update any cells that depend on cell
+            foreach (Cell dependant in this.dependents[cell])
             {
-                this.grid[cell2.RowIndex, cell2.columnIndex].BGColor = cell2.BGColor;
-
+                dependant.Value = cell.Value;
             }
-
-            this.CellPropertyChanged?.Invoke(sender, e);
         }
 
         /// <summary>
@@ -248,7 +274,8 @@ namespace SpreadsheetEngine
             // STEP 3: clear the cell's dependacies
             foreach (var item in this.dependencies[cell])
             {
-                item.PropertyChanged -= this.ExpressionRef_PropertyChanged;
+                this.dependents[item].Remove(cell);
+                item.PropertyChanged -= this.OnExpressionRef_PropertyChanged;
             }
 
             this.dependencies[cell].Clear();
@@ -258,7 +285,7 @@ namespace SpreadsheetEngine
             {
                 // get value of cell. (e.g. 'B2')
                 refCell = this.GetCellFromReference(variable);
-                refCellContent = refCell.value;
+                refCellContent = refCell.Value;
 
                 if (double.TryParse(refCellContent, out double number))
                 {
@@ -268,30 +295,26 @@ namespace SpreadsheetEngine
                     // update cell dependancies
                     this.dependents[refCell].Add(cell);
                     this.dependencies[cell].Add(refCell);
-                    refCell.PropertyChanged += this.ExpressionRef_PropertyChanged;
+                    refCell.PropertyChanged += this.OnExpressionRef_PropertyChanged;
                 }
                 else
                 {
                     this.dependents[refCell].Add(cell);
                     this.dependencies[cell].Add(refCell);
                     expression.SetVariable(variable, 0);
-                    refCell.PropertyChanged += this.ExpressionRef_PropertyChanged;
-                    //throw new NotFiniteNumberException(); // not a number
+                    refCell.PropertyChanged += this.OnExpressionRef_PropertyChanged;
                 }
             }
 
             // set the value of the cell to the evaluated expression
             double value = expression.Evaluate();
 
-            cell.value = value.ToString();
+            cell.Value = value.ToString();
         }
 
         /// <summary>
         /// Gets the cell from the reference.
         /// </summary>
-        /// <param name="specifiedColumn">ref col.</param>
-        /// <param name="specifiedRow">ref row.</param>
-        /// <param name="refCell">cell being referenced.</param>
         /// <param name="variable">variable containing reference.</param>
         private Cell GetCellFromReference(string variable)
         {
@@ -307,12 +330,11 @@ namespace SpreadsheetEngine
         private void HandleAssignment(Cell cell)
         {
             Cell refCell;
-            string refCellContent;
 
             // pull value from specified cell and put in current cell
-            refCell = this.GetCellFromReference(cell.Text);
-            refCell.PropertyChanged += this.AssignmentRef_PropertyChanged;
-            cell.value = refCell.value;
+            refCell = this.GetCellFromReference(cell.Text.Substring(1));
+            refCell.PropertyChanged += this.OnAssignmentRef_PropertyChanged;
+            cell.Value = refCell.Value;
 
             // cell depends on refCell
             // cell is added to list of cells that depend on refcell

@@ -85,12 +85,17 @@ namespace Spreadsheet_Connor_Chase
                 DataGridViewRow row = this.dataGridView1.Rows[cell.RowIndex];
                 row.Cells[cell.ColumnIndex].Value = cell.Value;
             }
+            else if (sender is Cell && e.PropertyName == "Value")
+            {
+                cell = (Cell)sender;
+                DataGridViewRow row = this.dataGridView1.Rows[cell.RowIndex];
+                row.Cells[cell.ColumnIndex].Value = cell.Value;
+            }
 
             // when a cells background color changed, update it in the datagridview
             else if (sender is Cell && e.PropertyName == "BGColor")
             {
                 cell = (Cell)sender;
-
                 DataGridViewRow row = this.dataGridView1.Rows[cell.RowIndex];
                 row.Cells[cell.ColumnIndex].Style.BackColor = Color.FromArgb((int)cell.BGColor);
             }
@@ -225,15 +230,15 @@ namespace Spreadsheet_Connor_Chase
 
         private void changeBackgroundColorToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            ColorDialog MyDialog = new ColorDialog();
-            MyDialog.AllowFullOpen = false;
+            ColorDialog colorDialog = new ColorDialog();
+            colorDialog.AllowFullOpen = false;
 
             DataGridViewSelectedCellCollection selectedCells = this.dataGridView1.SelectedCells;
 
             // sets the initial color select to the default color
-            MyDialog.Color = Color.FromArgb(unchecked((int)0xFFFFFFFF));
+            colorDialog.Color = Color.FromArgb(unchecked((int)0xFFFFFFFF));
 
-            if (MyDialog.ShowDialog() == DialogResult.OK)
+            if (colorDialog.ShowDialog() == DialogResult.OK)
             {
                 List<Cell> internalCells = new List<Cell>();
 
@@ -244,7 +249,7 @@ namespace Spreadsheet_Connor_Chase
                     internalCells.Add(this.spreadsheet.GetCell(rowIndex, columnIndex));
                 }
 
-                ChangeCellBGColorCommand command = new ChangeCellBGColorCommand(internalCells, (uint)MyDialog.Color.ToArgb());
+                ChangeCellBGColorCommand command = new ChangeCellBGColorCommand(internalCells, (uint)colorDialog.Color.ToArgb());
                 this.invoker.SetCommand(command);
                 this.invoker.AddUndo(command);
                 this.invoker.ExecuteCommand();
